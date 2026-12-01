@@ -108,24 +108,23 @@ const BUILT: Record<string, string[]> = {
 };
 
 const CODE: { text: string; cls?: string }[] = [
-  { text: "# rank roads by weather and load", cls: "c-cmt" },
-  { text: "\n" },
+  { text: "# rank routes with real-world constraints", cls: "c-cmt" },
+  { text: "\n\n" },
   { text: "def", cls: "c-kw" },
   { text: " " },
   { text: "plan_route", cls: "c-fn" },
-  { text: "(origin, destination, load):" },
-  { text: "\n    routes = " },
-  { text: "fetch", cls: "c-fn" },
-  { text: "(origin, destination)" },
-  { text: "\n    weather = " },
-  { text: "forecast", cls: "c-fn" },
-  { text: "(routes)" },
-  { text: "\n    ranked = " },
-  { text: "score", cls: "c-fn" },
-  { text: "(routes, weather, load)" },
+  { text: "(origin, destination, vehicle):" },
+  { text: "\n    candidates = " },
+  { text: "routing", cls: "c-fn" },
+  { text: ".get_routes(origin, destination)" },
+  { text: "\n    forecast = " },
+  { text: "weather", cls: "c-fn" },
+  { text: ".for_routes(candidates)" },
   { text: "\n    " },
   { text: "return", cls: "c-kw" },
-  { text: " ranked[" },
+  { text: " " },
+  { text: "rank", cls: "c-fn" },
+  { text: "(candidates, forecast, vehicle.load)[" },
   { text: "0", cls: "c-num" },
   { text: "]" },
 ];
@@ -167,15 +166,7 @@ const typeCode = (el: HTMLElement, motion: boolean) => {
   let shown = 0;
   const step = () => {
     if (!el.isConnected) return;
-    if (shown >= total) {
-      window.setTimeout(() => {
-        if (!el.isConnected) return;
-        shown = 0;
-        paint(0, caret);
-        window.setTimeout(step, 360);
-      }, 1800);
-      return;
-    }
+    if (shown >= total) return;
     shown += 1;
     paint(shown, caret);
     const ch = charAt(shown - 1);
@@ -222,25 +213,26 @@ if (root) {
             <a class="flat-dark" href="${esc(PROFILE.resume)}" target="_blank" rel="noopener">Resume</a>
           </div>
         </div>
-        <figure class="flat-code">
-          <div class="code-tilt">
-            <div class="code-window">
-              <header>
-                <span class="code-dot r"></span>
-                <span class="code-dot y"></span>
-                <span class="code-dot g"></span>
-                <span class="code-file">services/plan.py</span>
-              </header>
+        <figure class="flat-code" aria-label="Illustrative weather-aware route planning workflow">
+          <div class="code-window">
+            <header class="code-header">
+              <span class="code-controls" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-file"><span>services /</span> route_planner.py</span>
+              <span class="code-state"><i></i> Architecture preview</span>
+            </header>
+            <div class="code-workspace">
               <pre><code data-code></code></pre>
+              <aside class="code-trace" aria-label="Route planning decision pipeline">
+                <div class="trace-heading"><span class="trace-mark" aria-hidden="true">✳</span><div><p>Decision pipeline</p><span>Route planning</span></div></div>
+                <ol>
+                  <li><span class="trace-index">01</span><div><b>Build candidates</b><small>Routing data</small></div><i></i></li>
+                  <li><span class="trace-index">02</span><div><b>Map conditions</b><small>Weather overlay</small></div><i></i></li>
+                  <li><span class="trace-index">03</span><div><b>Rank by fit</b><small>Load + risk</small></div><i></i></li>
+                </ol>
+                <div class="trace-result"><span>PLAN OUTPUT</span><strong>Best-fit route <i></i></strong><small>Constraints resolved</small></div>
+              </aside>
             </div>
-            <aside class="code-status" aria-hidden="true">
-              <p>deploy / api</p>
-              <ul>
-                <li><i></i>api <em>ready</em> <span>0.4s</span></li>
-                <li><i></i>routes <em>scored</em> <span>0.2s</span></li>
-                <li><i></i>weather <em>live</em> <span>0.3s</span></li>
-              </ul>
-            </aside>
+            <footer class="code-footer"><span>PYTHON <i>·</i> SERVICE FLOW</span><span><i></i> Illustrative system trace</span></footer>
           </div>
         </figure>
       </section>
