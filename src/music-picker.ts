@@ -10,6 +10,8 @@ const MUSIC_TRACKS = [
   { id: "vastness", title: "Vastness", subtitle: "Ambient electronica", artist: "Andrew Ev", duration: "3:50", src: "/music/vastness.mp3" },
   { id: "driving-ambition", title: "Driving Ambition", subtitle: "Uplifting film score", artist: "Ahjay Stelino", duration: "1:42", src: "/music/driving-ambition.mp3" },
   { id: "valley-sunset", title: "Valley Sunset", subtitle: "Atmospheric synth", artist: "Alejandro Magana (A. M.)", duration: "2:14", src: "/music/valley-sunset.mp3" },
+  { id: "china-chinese-asian", title: "China Chinese Asian Music", subtitle: "Epic Chinese cinematic", artist: "Tunetank", duration: "1:41", src: "/music/china-chinese-asian.mp3" },
+  { id: "china-traditional-cinematic", title: "China Traditional Cinematic", subtitle: "Serene Chinese folk score", artist: "Tunetank", duration: "1:50", src: "/music/china-traditional-cinematic.mp3" },
 ] as const;
 
 type MusicTrackId = (typeof MUSIC_TRACKS)[number]["id"];
@@ -32,14 +34,15 @@ function setPassword(value: string) {
 const icon = {
   close: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor"/></svg>`,
-  pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/></svg>`,
+  stop: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>`,
   check: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
 export function initMusicPicker(root: HTMLElement) {
   const trigger = root.querySelector<HTMLButtonElement>("[data-music-picker]");
   if (!trigger) return;
-  sound.setMusicEnabled(false);
+  sound.setMusicEnabled(true);
+  sound.setExternalMusicActive(false);
   trigger.hidden = true;
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-hidden", "true");
@@ -76,7 +79,7 @@ export function initMusicPicker(root: HTMLElement) {
       <section data-music-player hidden>
         <div class="music-player-heading">
           <div><h2 id="music-dialog-player-title">Choose your music</h2><p class="music-intro">Recorded instrumentals for the portfolio.</p></div>
-          <button type="button" class="music-play-toggle" data-music-play aria-label="Pause music"></button>
+          <button type="button" class="music-play-toggle" data-music-play aria-label="Play selected music"></button>
         </div>
         <div class="music-tracks" role="group" aria-label="Background music choices">
           ${MUSIC_TRACKS.map((track, index) => `
@@ -131,9 +134,9 @@ export function initMusicPicker(root: HTMLElement) {
       button.classList.toggle("is-selected", selected);
     });
     const isPlaying = !audio.paused && !audio.ended;
-    playButton.innerHTML = isPlaying ? icon.pause : icon.play;
-    playButton.setAttribute("aria-label", isPlaying ? "Pause music" : "Play music");
-    playButton.title = isPlaying ? "Pause music" : "Play music";
+    playButton.innerHTML = isPlaying ? icon.stop : icon.play;
+    playButton.setAttribute("aria-label", isPlaying ? "Stop selected music" : "Play selected music");
+    playButton.title = isPlaying ? "Stop selected music" : "Play selected music";
     volume.value = String(musicVolume);
     volumeOutput.value = `${Math.round(musicVolume * 100)}%`;
   };
@@ -203,12 +206,14 @@ export function initMusicPicker(root: HTMLElement) {
       audio.load();
       try { localStorage.setItem(TRACK_KEY, id); } catch {}
     }
+    sound.setExternalMusicActive(true);
     audio.volume = musicVolume;
     render();
     try {
       await audio.play();
       message(playerMessage, `Now playing ${track.title}.`);
     } catch {
+      sound.setExternalMusicActive(false);
       message(playerMessage, "This track couldn't start. Press Play music to try again.", true);
     }
     render();
@@ -225,7 +230,9 @@ export function initMusicPicker(root: HTMLElement) {
   playButton.addEventListener("click", () => {
     if (!audio.paused && !audio.ended) {
       audio.pause();
-      message(playerMessage, "Music paused.");
+      audio.currentTime = 0;
+      sound.setExternalMusicActive(false);
+      message(playerMessage, "Selected music stopped. Original soundtrack resumed.");
       return;
     }
     const id = selectedTrack ?? MUSIC_TRACKS[0].id;
@@ -278,6 +285,9 @@ export function initMusicPicker(root: HTMLElement) {
   audio.addEventListener("play", render);
   audio.addEventListener("pause", render);
   audio.addEventListener("ended", render);
-  audio.addEventListener("error", () => message(playerMessage, "The audio file couldn't be loaded.", true));
+  audio.addEventListener("error", () => {
+    sound.setExternalMusicActive(false);
+    message(playerMessage, "The audio file couldn't be loaded.", true);
+  });
   render();
 }
