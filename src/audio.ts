@@ -77,17 +77,15 @@ export class SoundEngine {
 
   constructor() {
     let saved: string | null = null;
-    let savedMusic: string | null = null;
     let savedTrack: string | null = null;
     let savedVolume: string | null = null;
     try {
       saved = localStorage.getItem("sound");
-      savedMusic = localStorage.getItem("background-music");
       savedTrack = localStorage.getItem("background-music-track");
       savedVolume = localStorage.getItem("background-music-volume");
     } catch {}
     this.enabled = saved !== "off";
-    this.musicEnabled = savedMusic !== "off";
+    this.musicEnabled = false;
     if (savedVolume !== null && Number.isFinite(Number(savedVolume))) this.musicVolume = Math.min(1, Math.max(0, Number(savedVolume)));
     if (MUSIC_TRACKS.some((track) => track.id === savedTrack)) this.trackId = savedTrack as MusicTrackId;
   }
@@ -266,7 +264,7 @@ export class SoundEngine {
   /* ---------------- soundtrack sequencer ---------------- */
   private schedule() {
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== "running") return;
+    if (!ctx || ctx.state !== "running" || !this.musicEnabled) return;
     if (this.nextTime < ctx.currentTime - 0.2) this.nextTime = ctx.currentTime + 0.05;
     while (this.nextTime < ctx.currentTime + 0.12) {
       this.playStep(this.step, this.nextTime);
