@@ -1,6 +1,7 @@
 import "./flat.css";
 import { ACHIEVEMENTS, CATEGORIES, EXPERIENCE, PROFILE, PROJECTS, SKILLS } from "./data";
 import { skillIcon } from "./skill-icons";
+import { initMusicPicker } from "./music-picker";
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -194,6 +195,9 @@ if (root) {
         <a href="#flat-experience">Experience</a>
         <a href="#flat-contact">Contact</a>
       </nav>
+      <button type="button" class="flat-music" data-music-picker aria-label="Choose background music" title="Background music">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6" cy="18.5" rx="3" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="18" cy="16.5" rx="3" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
       <button type="button" class="flat-mute" data-sound aria-pressed="true" aria-label="Mute sound">
         <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <svg class="flat-mute-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.2L12 18V6L7.2 10H4z" fill="currentColor"/><path d="M16 9.2 20.2 13.4M20.2 9.2 16 13.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -421,6 +425,8 @@ if (root) {
       </div>
     </dialog>
   `;
+
+  initMusicPicker(root);
 
   const show3d = () => {
     document.body.classList.remove("show-flat");
