@@ -10,20 +10,48 @@ const smoothstep = (a: number, b: number, v: number) => {
 };
 
 // D minor epic progression: Dm – Bb – F – C
-const CHORDS = [
-  { root: 50, tri: [0, 3, 7] },
-  { root: 46, tri: [0, 4, 7] },
-  { root: 53, tri: [0, 4, 7] },
-  { root: 48, tri: [0, 4, 7] },
+type Chord = { root: number; tri: number[] };
+type Soundtrack = {
+  id: string;
+  title: string;
+  mood: string;
+  bpm: number;
+  wave: OscillatorType;
+  filter: number;
+  arrangement: "cinematic" | "ambient" | "pulse";
+  chords: Chord[];
+};
+
+export type MusicTrackId = "cinematic" | "weightless" | "blueprint" | "momentum";
+export const MUSIC_TRACKS: readonly Soundtrack[] = [
+  {
+    id: "cinematic", title: "Cinematic pulse", mood: "Expansive synths", bpm: 118, wave: "sawtooth", filter: 18000, arrangement: "cinematic",
+    chords: [{ root: 50, tri: [0, 3, 7] }, { root: 46, tri: [0, 4, 7] }, { root: 53, tri: [0, 4, 7] }, { root: 48, tri: [0, 4, 7] }],
+  },
+  {
+    id: "weightless", title: "Weightless", mood: "Slow ambient drift", bpm: 76, wave: "sine", filter: 7600, arrangement: "ambient",
+    chords: [{ root: 45, tri: [0, 3, 7] }, { root: 41, tri: [0, 4, 7] }, { root: 48, tri: [0, 4, 7] }, { root: 43, tri: [0, 4, 7] }],
+  },
+  {
+    id: "blueprint", title: "Blue hour", mood: "Warm, focused keys", bpm: 92, wave: "triangle", filter: 11200, arrangement: "pulse",
+    chords: [{ root: 43, tri: [0, 3, 7] }, { root: 39, tri: [0, 4, 7] }, { root: 46, tri: [0, 4, 7] }, { root: 41, tri: [0, 4, 7] }],
+  },
+  {
+    id: "momentum", title: "Momentum", mood: "Bright electronic drive", bpm: 108, wave: "square", filter: 14500, arrangement: "pulse",
+    chords: [{ root: 48, tri: [0, 4, 7] }, { root: 45, tri: [0, 3, 7] }, { root: 41, tri: [0, 4, 7] }, { root: 43, tri: [0, 4, 7] }],
+  },
 ];
-const BPM = 118;
-const STEP = 60 / BPM / 4;
+const trackById = (id: MusicTrackId) => MUSIC_TRACKS.find((track) => track.id === id) ?? MUSIC_TRACKS[0];
+const DEFAULT_TRACK: MusicTrackId = "cinematic";
 
 type Layer = "pad" | "bass" | "kick" | "hat" | "arp" | "snare" | "lead" | "braam";
 
 export class SoundEngine {
   ctx: AudioContext | null = null;
   enabled: boolean;
+  musicEnabled: boolean;
+  musicVolume = 0.45;
+  trackId: MusicTrackId = DEFAULT_TRACK;
   private master!: GainNode;
   private music!: GainNode;
   private musicFilter!: BiquadFilterNode;
@@ -42,20 +70,34 @@ export class SoundEngine {
   private riserFilter: BiquadFilterNode | null = null;
   private lastHover = 0;
   private listeners: ((on: boolean) => void)[] = [];
+  private musicListeners: ((on: boolean) => void)[] = [];
   /** sidechain: pad / bass / arp / lead duck under every kick */
   private duck!: GainNode;
   private room = 0;
 
   constructor() {
     let saved: string | null = null;
+    let savedMusic: string | null = null;
+    let savedTrack: string | null = null;
+    let savedVolume: string | null = null;
     try {
       saved = localStorage.getItem("sound");
+      savedMusic = localStorage.getItem("background-music");
+      savedTrack = localStorage.getItem("background-music-track");
+      savedVolume = localStorage.getItem("background-music-volume");
     } catch {}
     this.enabled = saved !== "off";
+    this.musicEnabled = savedMusic !== "off";
+    if (savedVolume !== null && Number.isFinite(Number(savedVolume))) this.musicVolume = Math.min(1, Math.max(0, Number(savedVolume)));
+    if (MUSIC_TRACKS.some((track) => track.id === savedTrack)) this.trackId = savedTrack as MusicTrackId;
   }
 
   onChange(fn: (on: boolean) => void) {
     this.listeners.push(fn);
+  }
+
+  onMusicChange(fn: (on: boolean) => void) {
+    this.musicListeners.push(fn);
   }
 
   /** Must be called from a user gesture. Safe to call repeatedly. */
@@ -104,7 +146,7 @@ export class SoundEngine {
 
     // tempo-synced echo for the arp
     this.delay = ctx.createDelay(1);
-    this.delay.delayTime.value = STEP * 3;
+    this.delay.delayTime.value = this.stepDuration * 3;
     const fb = ctx.createGain();
     fb.gain.value = 0.32;
     const dlp = ctx.createBiquadFilter();
@@ -131,13 +173,14 @@ export class SoundEngine {
 
     this.nextTime = ctx.currentTime + 0.1;
     window.setInterval(() => this.schedule(), 25);
-    this.music.gain.setTargetAtTime(0.9, ctx.currentTime, 1.5);
+    this.music.gain.setTargetAtTime(this.musicEnabled ? this.musicVolume : 0, ctx.currentTime, 1.5);
+    this.musicFilter.frequency.setTargetAtTime(trackById(this.trackId).filter, ctx.currentTime, 0.5);
     this.applyIntensity();
 
     document.addEventListener("visibilitychange", () => {
       if (!this.ctx) return;
       if (document.hidden) this.ctx.suspend();
-      else if (this.enabled) {
+      else if (this.enabled || this.musicEnabled) {
         this.ctx.resume();
         this.nextTime = this.ctx.currentTime + 0.05;
       }
@@ -154,6 +197,39 @@ export class SoundEngine {
       if (this.enabled) this.ctx.resume();
     }
     this.listeners.forEach((f) => f(this.enabled));
+  }
+
+  setMusicEnabled(on: boolean) {
+    this.musicEnabled = on;
+    try { localStorage.setItem("background-music", on ? "on" : "off"); } catch {}
+    if (this.ctx) {
+      this.music.gain.setTargetAtTime(on ? this.musicVolume : 0, this.ctx.currentTime, 0.25);
+      if (on) this.ctx.resume();
+    }
+    this.musicListeners.forEach((fn) => fn(on));
+  }
+
+  setMusicVolume(value: number) {
+    this.musicVolume = Math.min(1, Math.max(0, value));
+    try { localStorage.setItem("background-music-volume", String(this.musicVolume)); } catch {}
+    if (this.ctx) this.music.gain.setTargetAtTime(this.musicEnabled ? this.musicVolume : 0, this.ctx.currentTime, 0.15);
+  }
+
+  setTrack(id: MusicTrackId) {
+    if (!MUSIC_TRACKS.some((track) => track.id === id)) return;
+    this.trackId = id;
+    try { localStorage.setItem("background-music-track", id); } catch {}
+    if (this.ctx) {
+      const t = this.ctx.currentTime;
+      this.musicFilter.frequency.setTargetAtTime(trackById(id).filter, t, 0.6);
+      this.delay.delayTime.setTargetAtTime(this.stepDuration * 3, t, 0.3);
+      this.step = 0;
+      this.nextTime = t + 0.08;
+    }
+  }
+
+  private get stepDuration() {
+    return 60 / trackById(this.trackId).bpm / 4;
   }
 
   /** 0..1 — controls how many soundtrack layers are playing. */
@@ -194,7 +270,7 @@ export class SoundEngine {
     if (this.nextTime < ctx.currentTime - 0.2) this.nextTime = ctx.currentTime + 0.05;
     while (this.nextTime < ctx.currentTime + 0.12) {
       this.playStep(this.step, this.nextTime);
-      this.nextTime += STEP;
+      this.nextTime += this.stepDuration;
       this.step++;
     }
   }
@@ -219,22 +295,23 @@ export class SoundEngine {
   private playStep(step: number, t: number) {
     const s = step % 16;
     const bar = Math.floor(step / 16);
-    const chord = CHORDS[bar % 4];
-    if (s === 0) this.pad(t, chord, STEP * 16);
-    if (this.on("braam") && s === 0 && bar % 4 === 0) this.braam(t, chord.root);
-    if (this.on("lead")) {
+    const track = trackById(this.trackId);
+    const chord = track.chords[bar % track.chords.length];
+    if (s === 0) this.pad(t, chord, this.stepDuration * 16, track.wave);
+    if (track.arrangement === "cinematic" && this.on("braam") && s === 0 && bar % 4 === 0) this.braam(t, chord.root);
+    if (track.arrangement !== "ambient" && this.on("lead")) {
       const LEAD = [0, -1, -1, 2, -1, -1, 4, -1, 3, -1, 2, -1, 1, -1, 2, -1];
       const k = LEAD[s];
-      if (k >= 0) this.lead(t, chord.root + 12 + chord.tri[k % 3] + (k >= 3 ? 12 : 0), STEP * 2.5);
+      if (k >= 0) this.lead(t, chord.root + 12 + chord.tri[k % 3] + (k >= 3 ? 12 : 0), this.stepDuration * 2.5);
     }
-    if (this.on("kick") && (s % 4 === 0 || (bar % 4 === 3 && s === 14))) this.kick(t);
-    if (this.on("snare") && (s === 4 || s === 12)) this.snare(t);
-    if (this.on("hat")) this.hat(t, s % 4 === 2 ? 1 : 0.45);
+    if (track.arrangement !== "ambient" && this.on("kick") && (s % (track.arrangement === "cinematic" ? 4 : 8) === 0 || (track.arrangement === "cinematic" && bar % 4 === 3 && s === 14))) this.kick(t);
+    if (track.arrangement === "cinematic" && this.on("snare") && (s === 4 || s === 12)) this.snare(t);
+    if (track.arrangement !== "ambient" && this.on("hat")) this.hat(t, s % 4 === 2 ? 1 : 0.45);
     if (this.on("bass")) {
       const drive = this.intensity > 0.82;
-      if (drive || s % 2 === 0) this.bass(t, chord.root - 12 + (s === 6 || s === 14 ? 12 : 0), STEP * (drive ? 0.9 : 1.6));
+      if (track.arrangement !== "ambient" && (drive || s % 2 === 0)) this.bass(t, chord.root - 12 + (s === 6 || s === 14 ? 12 : 0), this.stepDuration * (drive ? 0.9 : 1.6));
     }
-    if (this.on("arp")) {
+    if (this.on("arp") && (track.arrangement !== "ambient" || s % 4 === 0)) {
       const tones = [0, 1, 2, 3, 4, 5, 4, 2];
       const k = tones[s % 8];
       const n = chord.root + 12 + chord.tri[k % 3] + (k >= 3 ? 12 : 0);
@@ -349,7 +426,7 @@ export class SoundEngine {
     o2.stop(t + 0.3);
   }
 
-  private pad(t: number, chord: { root: number; tri: number[] }, dur: number) {
+  private pad(t: number, chord: Chord, dur: number, wave: OscillatorType) {
     const ctx = this.ctx!;
     const f = ctx.createBiquadFilter();
     f.type = "lowpass";
@@ -368,7 +445,7 @@ export class SoundEngine {
     for (const n of notes)
       for (const det of [-8, 8]) {
         const o = ctx.createOscillator();
-        o.type = "sawtooth";
+        o.type = wave;
         o.frequency.value = midiHz(n);
         o.detune.value = det;
         const og = ctx.createGain();
