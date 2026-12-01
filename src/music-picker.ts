@@ -1,7 +1,18 @@
-import { MUSIC_TRACKS, sound, type MusicTrackId } from "./audio";
+import { sound } from "./audio";
 
 const DEFAULT_PASSWORD = "AJEy^^123";
 const PASSWORD_KEY = "portfolio-music-password";
+const TRACK_KEY = "portfolio-audio-track";
+const VOLUME_KEY = "portfolio-audio-volume";
+
+const MUSIC_TRACKS = [
+  { id: "digital-clouds", title: "Digital Clouds", subtitle: "Chill electronic", artist: "Alejandro Magana (A. M.)", duration: "1:41", src: "/music/digital-clouds.mp3" },
+  { id: "vastness", title: "Vastness", subtitle: "Ambient electronica", artist: "Andrew Ev", duration: "3:50", src: "/music/vastness.mp3" },
+  { id: "driving-ambition", title: "Driving Ambition", subtitle: "Uplifting film score", artist: "Ahjay Stelino", duration: "1:42", src: "/music/driving-ambition.mp3" },
+  { id: "valley-sunset", title: "Valley Sunset", subtitle: "Atmospheric synth", artist: "Alejandro Magana (A. M.)", duration: "2:14", src: "/music/valley-sunset.mp3" },
+] as const;
+
+type MusicTrackId = (typeof MUSIC_TRACKS)[number]["id"];
 
 let memoryPassword = DEFAULT_PASSWORD;
 
@@ -28,6 +39,20 @@ const icon = {
 export function initMusicPicker(root: HTMLElement) {
   const trigger = root.querySelector<HTMLButtonElement>("[data-music-picker]");
   if (!trigger) return;
+  sound.setMusicEnabled(false);
+  trigger.hidden = true;
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-hidden", "true");
+
+  const storedTrack = (() => { try { return localStorage.getItem(TRACK_KEY); } catch { return null; } })();
+  let selectedTrack = MUSIC_TRACKS.find((track) => track.id === storedTrack)?.id ?? null;
+  const storedVolume = (() => { try { return Number(localStorage.getItem(VOLUME_KEY)); } catch { return NaN; } })();
+  let musicVolume = Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : 0.34;
+  const audio = new Audio();
+  audio.loop = true;
+  audio.preload = "metadata";
+  audio.volume = musicVolume;
+  if (selectedTrack) audio.src = MUSIC_TRACKS.find((track) => track.id === selectedTrack)!.src;
 
   const dialog = document.createElement("dialog");
   dialog.className = "music-dialog";
@@ -50,14 +75,14 @@ export function initMusicPicker(root: HTMLElement) {
 
       <section data-music-player hidden>
         <div class="music-player-heading">
-          <div><h2 id="music-dialog-player-title">Choose your music</h2><p class="music-intro">Original instrumental loops generated in your browser.</p></div>
+          <div><h2 id="music-dialog-player-title">Choose your music</h2><p class="music-intro">Recorded instrumentals for the portfolio.</p></div>
           <button type="button" class="music-play-toggle" data-music-play aria-label="Pause music"></button>
         </div>
         <div class="music-tracks" role="group" aria-label="Background music choices">
           ${MUSIC_TRACKS.map((track, index) => `
             <button type="button" class="music-track" data-music-track="${track.id}" aria-pressed="false">
               <span class="music-art music-art-${index + 1}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-              <span class="music-track-copy"><strong>${track.title}</strong><small>${track.mood} <span>·</span> ${track.bpm} BPM</small></span>
+              <span class="music-track-copy"><strong>${track.title}</strong><small>${track.subtitle} <span>&middot;</span> ${track.duration}</small><small class="music-artist">${track.artist}</small></span>
               <span class="music-selected" aria-hidden="true">${icon.check}</span>
             </button>`).join("")}
         </div>
@@ -100,17 +125,17 @@ export function initMusicPicker(root: HTMLElement) {
   };
 
   const render = () => {
-    const isPlaying = sound.enabled && sound.musicEnabled;
     dialog.querySelectorAll<HTMLButtonElement>("[data-music-track]").forEach((button) => {
-      const selected = button.dataset.musicTrack === sound.trackId;
+      const selected = button.dataset.musicTrack === selectedTrack;
       button.setAttribute("aria-pressed", String(selected));
       button.classList.toggle("is-selected", selected);
     });
+    const isPlaying = !audio.paused && !audio.ended;
     playButton.innerHTML = isPlaying ? icon.pause : icon.play;
     playButton.setAttribute("aria-label", isPlaying ? "Pause music" : "Play music");
     playButton.title = isPlaying ? "Pause music" : "Play music";
-    volume.value = String(sound.musicVolume);
-    volumeOutput.value = `${Math.round(sound.musicVolume * 100)}%`;
+    volume.value = String(musicVolume);
+    volumeOutput.value = `${Math.round(musicVolume * 100)}%`;
   };
 
   const resetGate = () => {
@@ -129,11 +154,29 @@ export function initMusicPicker(root: HTMLElement) {
   trigger.addEventListener("click", () => {
     resetGate();
     if (!dialog.open) dialog.showModal();
+    const cursor = document.querySelector<HTMLElement>(".cursor");
+    if (cursor) dialog.append(cursor);
+    trigger.setAttribute("aria-expanded", "true");
     requestAnimationFrame(() => gateInput.focus());
   });
   dialog.querySelector<HTMLButtonElement>("[data-music-close]")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener("close", resetGate);
+  dialog.addEventListener("close", () => {
+    resetGate();
+    trigger.setAttribute("aria-expanded", "false");
+    const cursor = dialog.querySelector<HTMLElement>(".cursor");
+    if (cursor) document.body.append(cursor);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!event.shiftKey || !event.altKey || event.key.toLowerCase() !== "j" || event.repeat) return;
+    event.preventDefault();
+    const show = trigger.hidden;
+    trigger.hidden = !show;
+    trigger.setAttribute("aria-hidden", String(!show));
+    if (!show && dialog.open) dialog.close();
+    else if (show) trigger.focus();
+  });
 
   gateForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -150,34 +193,49 @@ export function initMusicPicker(root: HTMLElement) {
     requestAnimationFrame(() => playButton.focus());
   });
 
+  const playTrack = async (id: MusicTrackId) => {
+    const track = MUSIC_TRACKS.find((item) => item.id === id);
+    if (!track) return;
+    if (selectedTrack !== id) {
+      audio.pause();
+      selectedTrack = id;
+      audio.src = track.src;
+      audio.load();
+      try { localStorage.setItem(TRACK_KEY, id); } catch {}
+    }
+    audio.volume = musicVolume;
+    render();
+    try {
+      await audio.play();
+      message(playerMessage, `Now playing ${track.title}.`);
+    } catch {
+      message(playerMessage, "This track couldn't start. Press Play music to try again.", true);
+    }
+    render();
+  };
+
   dialog.querySelectorAll<HTMLButtonElement>("[data-music-track]").forEach((button) => {
     button.addEventListener("click", () => {
       const id = button.dataset.musicTrack as MusicTrackId | undefined;
       if (!id) return;
-      sound.unlock();
-      if (!sound.enabled) sound.toggle(true);
-      sound.setTrack(id);
-      sound.setMusicEnabled(true);
-      render();
-      const track = MUSIC_TRACKS.find((item) => item.id === id);
-      message(playerMessage, `Now playing ${track?.title ?? "selected music"}.`);
+      void playTrack(id);
     });
   });
 
   playButton.addEventListener("click", () => {
-    if (sound.enabled && sound.musicEnabled) {
-      sound.setMusicEnabled(false);
+    if (!audio.paused && !audio.ended) {
+      audio.pause();
       message(playerMessage, "Music paused.");
       return;
     }
-    sound.unlock();
-    if (!sound.enabled) sound.toggle(true);
-    sound.setMusicEnabled(true);
-    message(playerMessage, "Music playing.");
+    const id = selectedTrack ?? MUSIC_TRACKS[0].id;
+    void playTrack(id);
   });
 
   volume.addEventListener("input", () => {
-    sound.setMusicVolume(Number(volume.value));
+    musicVolume = Number(volume.value);
+    audio.volume = musicVolume;
+    try { localStorage.setItem(VOLUME_KEY, String(musicVolume)); } catch {}
     render();
   });
 
@@ -217,7 +275,9 @@ export function initMusicPicker(root: HTMLElement) {
     message(playerMessage, "Password updated in this browser.");
   });
 
-  sound.onChange(render);
-  sound.onMusicChange(render);
+  audio.addEventListener("play", render);
+  audio.addEventListener("pause", render);
+  audio.addEventListener("ended", render);
+  audio.addEventListener("error", () => message(playerMessage, "The audio file couldn't be loaded.", true));
   render();
 }
