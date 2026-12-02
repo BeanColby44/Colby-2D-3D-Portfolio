@@ -5,12 +5,12 @@ const PASSWORD_SALT = "30cc7e6518e667b64feb7c3d48090e0a";
 const PASSWORD_HASH = "22cbf07423002f7e09c6c391897c28e6f71131a1968f1f045c818433c572df63";
 const PASSWORD_ITERATIONS = 310_000;
 const MUSIC_ARCHIVE_PASSWORD = PASSWORD_HASH;
-const MUSIC_ARCHIVE_PATH = "/MC/music.zip";
+const MUSIC_ARCHIVE_PATH = new URL("./MC/music.zip", document.baseURI).href;
 const PASSWORD_KEY = "portfolio-music-password-hash-v2";
 const LEGACY_PASSWORD_KEY = "portfolio-music-password";
 const TRACK_KEY = "portfolio-audio-track";
 const VOLUME_KEY = "portfolio-audio-volume";
-const PAGE_TWO_ARCHIVE_PATH = "/MC/2501.zip";
+const PAGE_TWO_ARCHIVE_PATH = new URL("./MC/2501.zip", document.baseURI).href;
 
 type MusicPage = 1 | 2;
 
@@ -141,6 +141,7 @@ export function initMusicPicker(root: HTMLElement) {
           <span data-music-page-label>Page 1 of 2</span>
           <button type="button" class="music-primary" data-music-next hidden>Next page</button>
         </nav>
+        <p class="music-page-hint" data-music-page-hint>Press Shift+Alt+Y to reveal page 2</p>
         <label class="music-volume" for="music-volume-range"><span>Volume</span><input id="music-volume-range" type="range" min="0" max="1" step="0.01" /><output data-music-volume></output></label>
         <p class="music-message" data-music-player-message role="status" aria-live="polite"></p>
         <button type="button" class="music-change-link" data-music-change>Change password</button>
@@ -182,11 +183,18 @@ export function initMusicPicker(root: HTMLElement) {
   const nextPageButton = dialog.querySelector<HTMLButtonElement>("[data-music-next]")!;
   const previousPageButton = dialog.querySelector<HTMLButtonElement>("[data-music-prev]")!;
   const musicPageLabel = dialog.querySelector<HTMLElement>("[data-music-page-label]")!;
+  const musicPageHint = dialog.querySelector<HTMLElement>("[data-music-page-hint]")!;
 
   const message = (el: HTMLElement, text: string, error = false) => {
     el.textContent = text;
     el.classList.toggle("is-error", error);
     el.classList.toggle("is-success", !!text && !error);
+  };
+
+  const errorText = (error: unknown) => {
+    if (error instanceof Error) return error.message;
+    if (error && typeof error === "object" && "message" in error) return String(error.message);
+    return String(error || "Unknown audio error");
   };
 
   const getArchiveEntries = async (page: MusicPage) => {
@@ -234,6 +242,7 @@ export function initMusicPicker(root: HTMLElement) {
 
   const renderPages = () => {
     musicPagination.hidden = !nextPageRevealed;
+    musicPageHint.hidden = nextPageRevealed || activePage !== 1;
     nextPageButton.hidden = !nextPageRevealed || activePage !== 1;
     previousPageButton.hidden = !nextPageRevealed || activePage !== 2;
     musicPageLabel.textContent = activePage === 1 ? "Page 1 of 2" : pageTwoUnlocked ? "Page 2 of 2" : "Password required for page 2";
@@ -306,12 +315,13 @@ export function initMusicPicker(root: HTMLElement) {
     else if (show) trigger.focus();
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (!event.shiftKey || !event.altKey || event.key.toLowerCase() !== "y" || event.repeat || !dialog.open) return;
+  window.addEventListener("keydown", (event) => {
+    if (!event.shiftKey || !event.altKey || (event.code !== "KeyY" && event.key.toLowerCase() !== "y") || event.repeat || !dialog.open) return;
     event.preventDefault();
+    event.stopPropagation();
     nextPageRevealed = true;
     renderPages();
-  });
+  }, true);
 
   nextPageButton.addEventListener("click", () => {
     activePage = 2;
@@ -393,7 +403,7 @@ export function initMusicPicker(root: HTMLElement) {
       message(playerMessage, `Now playing ${track.title}.`);
     } catch (error) {
       sound.setExternalMusicActive(false);
-      message(playerMessage, error instanceof Error ? error.message : "This track couldn't start. Press Play music to try again.", true);
+      message(playerMessage, `This track couldn't start: ${errorText(error)}`, true);
     }
     render();
   };
