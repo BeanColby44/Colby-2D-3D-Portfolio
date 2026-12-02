@@ -1,33 +1,58 @@
 import { sound } from "./audio";
+import { BlobReader, BlobWriter, ZipReader, type FileEntry } from "@zip.js/zip.js";
 
-const DEFAULT_PASSWORD = "AJEy^^123";
-const PASSWORD_KEY = "portfolio-music-password";
+const PASSWORD_SALT = "30cc7e6518e667b64feb7c3d48090e0a";
+const PASSWORD_HASH = "22cbf07423002f7e09c6c391897c28e6f71131a1968f1f045c818433c572df63";
+const PASSWORD_ITERATIONS = 310_000;
+const MUSIC_ARCHIVE_PASSWORD = PASSWORD_HASH;
+const MUSIC_ARCHIVE_PATH = "/MC/music.zip";
+const PASSWORD_KEY = "portfolio-music-password-hash-v2";
+const LEGACY_PASSWORD_KEY = "portfolio-music-password";
 const TRACK_KEY = "portfolio-audio-track";
 const VOLUME_KEY = "portfolio-audio-volume";
+const PAGE_TWO_ARCHIVE_PATH = "/MC/2501.zip";
+
+type MusicPage = 1 | 2;
 
 const MUSIC_TRACKS = [
-  { id: "digital-clouds", title: "Digital Clouds", subtitle: "Chill electronic", artist: "Alejandro Magana (A. M.)", duration: "1:41", src: "/music/digital-clouds.mp3" },
-  { id: "vastness", title: "Vastness", subtitle: "Ambient electronica", artist: "Andrew Ev", duration: "3:50", src: "/music/vastness.mp3" },
-  { id: "driving-ambition", title: "Driving Ambition", subtitle: "Uplifting film score", artist: "Ahjay Stelino", duration: "1:42", src: "/music/driving-ambition.mp3" },
-  { id: "valley-sunset", title: "Valley Sunset", subtitle: "Atmospheric synth", artist: "Alejandro Magana (A. M.)", duration: "2:14", src: "/music/valley-sunset.mp3" },
-  { id: "china-chinese-asian", title: "China Chinese Asian Music", subtitle: "Epic Chinese cinematic", artist: "Tunetank", duration: "1:41", src: "/music/china-chinese-asian.mp3" },
-  { id: "china-traditional-cinematic", title: "China Traditional Cinematic", subtitle: "Serene Chinese folk score", artist: "Tunetank", duration: "1:50", src: "/music/china-traditional-cinematic.mp3" },
+  { id: "digital-clouds", title: "Digital Clouds", subtitle: "Chill electronic", artist: "Alejandro Magana (A. M.)", duration: "1:41", file: "digital-clouds.wav", page: 1 },
+  { id: "vastness", title: "Vastness", subtitle: "Ambient electronica", artist: "Andrew Ev", duration: "3:50", file: "vastness.wav", page: 1 },
+  { id: "driving-ambition", title: "Driving Ambition", subtitle: "Uplifting film score", artist: "Ahjay Stelino", duration: "1:42", file: "driving-ambition.wav", page: 1 },
+  { id: "valley-sunset", title: "Valley Sunset", subtitle: "Atmospheric synth", artist: "Alejandro Magana (A. M.)", duration: "2:14", file: "valley-sunset.wav", page: 1 },
+  { id: "china-chinese-asian", title: "China Chinese Asian Music", subtitle: "Epic Chinese cinematic", artist: "Tunetank", duration: "1:41", file: "china-chinese-asian.wav", page: 1 },
+  { id: "china-traditional-cinematic", title: "China Traditional Cinematic", subtitle: "Serene Chinese folk score", artist: "Tunetank", duration: "1:50", file: "china-traditional-cinematic.wav", page: 1 },
+  { id: "theme", title: "Theme", subtitle: "Personal theme", artist: "Custom audio", duration: "4:06", file: "Theme.wav", page: 2 },
+  { id: "angel-piano", title: "Angel Piano", subtitle: "Piano instrumental", artist: "good_b_music", duration: "2:12", file: "good_b_music-angel-piano-main-9625.mp3", page: 2 },
+  { id: "two-hearts-one-promise", title: "Two Hearts, One Promise", subtitle: "Romantic song", artist: "jddprostudio", duration: "3:43", file: "jddprostudio-two-hearts-one-promise-453822.mp3", page: 2 },
+  { id: "you-are-the-one", title: "You Are the One", subtitle: "Pop love song", artist: "jumadiharyanto07", duration: "5:56", file: "jumadiharyanto07-you-are-the-one-509445.mp3", page: 2 },
+  { id: "mornings-whisper", title: "Morning’s Whisper", subtitle: "Indie folk love song", artist: "kaazoom", duration: "2:57", file: "kaazoom-mornings-whisper-indie-folk-love-song-male-vocal-509675.mp3", page: 2 },
+  { id: "snow-on-the-windowsill", title: "Snow on the Windowsill", subtitle: "Romantic Christmas song", artist: "kaazoom", duration: "3:23", file: "kaazoom-snow-on-the-windowsill-romantic-christmas-song-437856.mp3", page: 2 },
+  { id: "reflected-light", title: "Reflected Light", subtitle: "Cinematic score", artist: "sergepavkinmusic", duration: "3:45", file: "sergepavkinmusic-reflected-light-147979.mp3", page: 2 },
+  { id: "pop-vocal", title: "Pop Vocal", subtitle: "Pop song", artist: "the_mountain", duration: "2:34", file: "the_mountain-pop-vocal-246791.mp3", page: 2 },
+  { id: "original-song", title: "Original Song", subtitle: "Original music", artist: "u_kg70d7oels", duration: "2:39", file: "u_kg70d7oels-original-song-239607.mp3", page: 2 },
 ] as const;
 
 type MusicTrackId = (typeof MUSIC_TRACKS)[number]["id"];
 
-let memoryPassword = DEFAULT_PASSWORD;
+let memoryPasswordHash = PASSWORD_HASH;
 
-function savedPassword() {
+async function hashPassword(value: string) {
+  const salt = Uint8Array.from(PASSWORD_SALT.match(/.{2}/g) ?? [], (part) => Number.parseInt(part, 16));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(value), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_ITERATIONS }, key, 256);
+  return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function savedPasswordHash() {
   try {
-    return localStorage.getItem(PASSWORD_KEY) ?? DEFAULT_PASSWORD;
+    return localStorage.getItem(PASSWORD_KEY) ?? PASSWORD_HASH;
   } catch {
-    return memoryPassword;
+    return memoryPasswordHash;
   }
 }
 
-function setPassword(value: string) {
-  memoryPassword = value;
+function setPasswordHash(value: string) {
+  memoryPasswordHash = value;
   try { localStorage.setItem(PASSWORD_KEY, value); } catch {}
 }
 
@@ -41,6 +66,7 @@ const icon = {
 export function initMusicPicker(root: HTMLElement) {
   const trigger = root.querySelector<HTMLButtonElement>("[data-music-picker]");
   if (!trigger) return;
+  try { localStorage.removeItem(LEGACY_PASSWORD_KEY); } catch {}
   sound.setMusicEnabled(true);
   sound.setExternalMusicActive(false);
   trigger.hidden = true;
@@ -48,14 +74,22 @@ export function initMusicPicker(root: HTMLElement) {
   trigger.setAttribute("aria-hidden", "true");
 
   const storedTrack = (() => { try { return localStorage.getItem(TRACK_KEY); } catch { return null; } })();
-  let selectedTrack = MUSIC_TRACKS.find((track) => track.id === storedTrack)?.id ?? null;
+  let selectedTrack = MUSIC_TRACKS.find((track) => track.id === storedTrack && track.page === 1)?.id ?? null;
   const storedVolume = (() => { try { return Number(localStorage.getItem(VOLUME_KEY)); } catch { return NaN; } })();
   let musicVolume = Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : 0.34;
   const audio = new Audio();
   audio.loop = true;
   audio.preload = "metadata";
   audio.volume = musicVolume;
-  if (selectedTrack) audio.src = MUSIC_TRACKS.find((track) => track.id === selectedTrack)!.src;
+  const archiveReaders: Partial<Record<MusicPage, ZipReader<Blob>>> = {};
+  const archiveEntries: Record<MusicPage, Map<string, FileEntry>> = { 1: new Map(), 2: new Map() };
+  const archiveLoads: Partial<Record<MusicPage, Promise<void>>> = {};
+  let pageTwoArchivePassword: string | null = null;
+  let pageTwoUnlocked = false;
+  let activePage: MusicPage = 1;
+  let nextPageRevealed = false;
+  let activeAudioUrl: string | null = null;
+  let activeAudioTrack: MusicTrackId | null = null;
 
   const dialog = document.createElement("dialog");
   dialog.className = "music-dialog";
@@ -81,14 +115,32 @@ export function initMusicPicker(root: HTMLElement) {
           <div><h2 id="music-dialog-player-title">Choose your music</h2><p class="music-intro">Recorded instrumentals for the portfolio.</p></div>
           <button type="button" class="music-play-toggle" data-music-play aria-label="Play selected music"></button>
         </div>
+        <section class="music-archive-gate" data-page-two-gate hidden>
+          <h3>Unlock page 2</h3>
+          <p class="music-intro">Enter the password for the 2501 music archive.</p>
+          <form class="music-form" data-page-two-password-form>
+            <label for="music-page-two-password">ZIP password</label>
+            <input id="music-page-two-password" type="password" autocomplete="current-password" required />
+            <button class="music-primary" type="submit">Unlock tracks</button>
+            <p class="music-message" data-page-two-password-message role="status" aria-live="polite"></p>
+          </form>
+        </section>
         <div class="music-tracks" role="group" aria-label="Background music choices">
-          ${MUSIC_TRACKS.map((track, index) => `
-            <button type="button" class="music-track" data-music-track="${track.id}" aria-pressed="false">
-              <span class="music-art music-art-${index + 1}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-              <span class="music-track-copy"><strong>${track.title}</strong><small>${track.subtitle} <span>&middot;</span> ${track.duration}</small><small class="music-artist">${track.artist}</small></span>
-              <span class="music-selected" aria-hidden="true">${icon.check}</span>
-            </button>`).join("")}
+          ${([1, 2] as const).map((page) => `
+            <div class="music-track-page" data-track-page="${page}"${page === 2 ? " hidden" : ""}>
+              ${MUSIC_TRACKS.filter((track) => track.page === page).map((track, index) => `
+                <button type="button" class="music-track" data-music-track="${track.id}" aria-pressed="false">
+                  <span class="music-art music-art-${index + 1}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <span class="music-track-copy"><strong>${track.title}</strong><small>${track.subtitle} <span>&middot;</span> ${track.duration}</small><small class="music-artist">${track.artist}</small></span>
+                  <span class="music-selected" aria-hidden="true">${icon.check}</span>
+                </button>`).join("")}
+            </div>`).join("")}
         </div>
+        <nav class="music-pagination" data-music-pagination aria-label="Music pages" hidden>
+          <button type="button" class="music-secondary" data-music-prev hidden>Previous</button>
+          <span data-music-page-label>Page 1 of 2</span>
+          <button type="button" class="music-primary" data-music-next hidden>Next page</button>
+        </nav>
         <label class="music-volume" for="music-volume-range"><span>Volume</span><input id="music-volume-range" type="range" min="0" max="1" step="0.01" /><output data-music-volume></output></label>
         <p class="music-message" data-music-player-message role="status" aria-live="polite"></p>
         <button type="button" class="music-change-link" data-music-change>Change password</button>
@@ -120,6 +172,16 @@ export function initMusicPicker(root: HTMLElement) {
   const volumeOutput = dialog.querySelector<HTMLOutputElement>("[data-music-volume]")!;
   const playButton = dialog.querySelector<HTMLButtonElement>("[data-music-play]")!;
   const passwordLink = dialog.querySelector<HTMLButtonElement>("[data-music-change]")!;
+  const pageTwoGate = dialog.querySelector<HTMLElement>("[data-page-two-gate]")!;
+  const pageTwoPasswordForm = dialog.querySelector<HTMLFormElement>("[data-page-two-password-form]")!;
+  const pageTwoPasswordInput = dialog.querySelector<HTMLInputElement>("#music-page-two-password")!;
+  const pageTwoPasswordMessage = dialog.querySelector<HTMLElement>("[data-page-two-password-message]")!;
+  const musicTrackList = dialog.querySelector<HTMLElement>(".music-tracks")!;
+  const musicPageGroups = [...dialog.querySelectorAll<HTMLElement>("[data-track-page]")];
+  const musicPagination = dialog.querySelector<HTMLElement>("[data-music-pagination]")!;
+  const nextPageButton = dialog.querySelector<HTMLButtonElement>("[data-music-next]")!;
+  const previousPageButton = dialog.querySelector<HTMLButtonElement>("[data-music-prev]")!;
+  const musicPageLabel = dialog.querySelector<HTMLElement>("[data-music-page-label]")!;
 
   const message = (el: HTMLElement, text: string, error = false) => {
     el.textContent = text;
@@ -127,7 +189,64 @@ export function initMusicPicker(root: HTMLElement) {
     el.classList.toggle("is-success", !!text && !error);
   };
 
+  const getArchiveEntries = async (page: MusicPage) => {
+    if (archiveEntries[page].size) return archiveEntries[page];
+    if (!archiveLoads[page]) {
+      const password = page === 1 ? MUSIC_ARCHIVE_PASSWORD : pageTwoArchivePassword;
+      if (!password) throw new Error("Enter the ZIP password to open page 2.");
+      archiveLoads[page] = (async () => {
+        const archivePath = page === 1 ? MUSIC_ARCHIVE_PATH : PAGE_TWO_ARCHIVE_PATH;
+        const response = await fetch(archivePath);
+        if (!response.ok) throw new Error("The protected music archive could not be loaded.");
+        const reader = new ZipReader(new BlobReader(await response.blob()), { password, useWebWorkers: false });
+        archiveReaders[page] = reader;
+        const entries = await reader.getEntries();
+        archiveEntries[page] = new Map(entries.filter((entry): entry is FileEntry => entry.directory === false).map((entry) => [entry.filename, entry] as const));
+      })();
+    }
+    try {
+      await archiveLoads[page];
+    } catch (error) {
+      archiveLoads[page] = undefined;
+      throw error;
+    }
+    return archiveEntries[page];
+  };
+
+  const getTrackUrl = async (track: (typeof MUSIC_TRACKS)[number]) => {
+    if (activeAudioUrl && activeAudioTrack === track.id) return activeAudioUrl;
+    const entries = await getArchiveEntries(track.page);
+    const entry = entries.get(track.file);
+    if (!entry) throw new Error(`Track ${track.title} is missing from the music archive.`);
+    const mimeType = track.file.toLowerCase().endsWith(".mp3") ? "audio/mpeg" : "audio/wav";
+    const blob = await entry.getData(new BlobWriter(mimeType));
+    const nextUrl = URL.createObjectURL(blob);
+    if (activeAudioUrl) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      URL.revokeObjectURL(activeAudioUrl);
+    }
+    activeAudioUrl = nextUrl;
+    activeAudioTrack = track.id;
+    return nextUrl;
+  };
+
+  const renderPages = () => {
+    musicPagination.hidden = !nextPageRevealed;
+    nextPageButton.hidden = !nextPageRevealed || activePage !== 1;
+    previousPageButton.hidden = !nextPageRevealed || activePage !== 2;
+    musicPageLabel.textContent = activePage === 1 ? "Page 1 of 2" : pageTwoUnlocked ? "Page 2 of 2" : "Password required for page 2";
+    pageTwoGate.hidden = activePage !== 2 || pageTwoUnlocked;
+    musicTrackList.hidden = activePage === 2 && !pageTwoUnlocked;
+    musicPageGroups.forEach((group) => {
+      group.hidden = Number(group.dataset.trackPage) !== activePage || (activePage === 2 && !pageTwoUnlocked);
+    });
+    playButton.hidden = activePage === 2 && !pageTwoUnlocked;
+  };
+
   const render = () => {
+    renderPages();
     dialog.querySelectorAll<HTMLButtonElement>("[data-music-track]").forEach((button) => {
       const selected = button.dataset.musicTrack === selectedTrack;
       button.setAttribute("aria-pressed", String(selected));
@@ -144,11 +263,17 @@ export function initMusicPicker(root: HTMLElement) {
   const resetGate = () => {
     gate.hidden = false;
     player.hidden = true;
+    activePage = 1;
+    nextPageRevealed = false;
     dialog.setAttribute("aria-labelledby", "music-dialog-title");
     passForm.hidden = true;
     passwordLink.hidden = false;
     gateInput.value = "";
     passForm.reset();
+    pageTwoPasswordForm.reset();
+    pageTwoPasswordMessage.textContent = "";
+    pageTwoPasswordMessage.classList.remove("is-error", "is-success");
+    renderPages();
     message(gateMessage, "");
     message(playerMessage, "");
     message(passMessage, "");
@@ -181,9 +306,58 @@ export function initMusicPicker(root: HTMLElement) {
     else if (show) trigger.focus();
   });
 
-  gateForm.addEventListener("submit", (event) => {
+  document.addEventListener("keydown", (event) => {
+    if (!event.shiftKey || !event.altKey || event.key.toLowerCase() !== "y" || event.repeat || !dialog.open) return;
     event.preventDefault();
-    if (gateInput.value !== savedPassword()) {
+    nextPageRevealed = true;
+    renderPages();
+  });
+
+  nextPageButton.addEventListener("click", () => {
+    activePage = 2;
+    render();
+    if (!pageTwoUnlocked) requestAnimationFrame(() => pageTwoPasswordInput.focus());
+  });
+
+  previousPageButton.addEventListener("click", () => {
+    activePage = 1;
+    render();
+  });
+
+  pageTwoPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const password = pageTwoPasswordInput.value;
+    pageTwoArchivePassword = password;
+    pageTwoPasswordMessage.textContent = "Checking the archive password…";
+    pageTwoPasswordMessage.classList.remove("is-error");
+    try {
+      const entries = await getArchiveEntries(2);
+      const sampleTrack = MUSIC_TRACKS.find((track) => track.page === 2 && track.file.toLowerCase().endsWith(".mp3"))!;
+      const sampleEntry = entries.get(sampleTrack.file);
+      if (!sampleEntry) throw new Error("The 2501 archive is missing its music files.");
+      await sampleEntry.getData(new BlobWriter("audio/mpeg"));
+      pageTwoUnlocked = true;
+      pageTwoPasswordInput.value = "";
+      pageTwoPasswordMessage.textContent = "";
+      activePage = 2;
+      render();
+    } catch {
+      pageTwoArchivePassword = null;
+      pageTwoPasswordMessage.textContent = "";
+      pageTwoPasswordMessage.classList.remove("is-error", "is-success");
+      archiveEntries[2] = new Map();
+      archiveLoads[2] = undefined;
+      await archiveReaders[2]?.close();
+      archiveReaders[2] = undefined;
+      pageTwoPasswordMessage.textContent = "That ZIP password could not open the archive. Try again.";
+      pageTwoPasswordMessage.classList.add("is-error");
+      pageTwoPasswordInput.select();
+    }
+  });
+
+  gateForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (await hashPassword(gateInput.value) !== await savedPasswordHash()) {
       message(gateMessage, "That password doesn't match. Try again.", true);
       gateInput.select();
       return;
@@ -199,25 +373,39 @@ export function initMusicPicker(root: HTMLElement) {
   const playTrack = async (id: MusicTrackId) => {
     const track = MUSIC_TRACKS.find((item) => item.id === id);
     if (!track) return;
+    sound.toggle(true);
+    sound.setExternalMusicActive(true);
+    message(playerMessage, `Unlocking ${track.title}…`);
     if (selectedTrack !== id) {
       audio.pause();
       selectedTrack = id;
-      audio.src = track.src;
-      audio.load();
       try { localStorage.setItem(TRACK_KEY, id); } catch {}
     }
-    sound.setExternalMusicActive(true);
     audio.volume = musicVolume;
     render();
     try {
+      const trackUrl = await getTrackUrl(track);
+      if (audio.src !== trackUrl) {
+        audio.src = trackUrl;
+        audio.load();
+      }
       await audio.play();
       message(playerMessage, `Now playing ${track.title}.`);
-    } catch {
+    } catch (error) {
       sound.setExternalMusicActive(false);
-      message(playerMessage, "This track couldn't start. Press Play music to try again.", true);
+      message(playerMessage, error instanceof Error ? error.message : "This track couldn't start. Press Play music to try again.", true);
     }
     render();
   };
+
+  sound.onChange((enabled) => {
+    if (enabled || audio.paused) return;
+    audio.pause();
+    audio.currentTime = 0;
+    sound.setExternalMusicActive(false);
+    message(playerMessage, "Selected music stopped.");
+    render();
+  });
 
   dialog.querySelectorAll<HTMLButtonElement>("[data-music-track]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -235,7 +423,9 @@ export function initMusicPicker(root: HTMLElement) {
       message(playerMessage, "Selected music stopped. Original soundtrack resumed.");
       return;
     }
-    const id = selectedTrack ?? MUSIC_TRACKS[0].id;
+    const id = selectedTrack && MUSIC_TRACKS.some((track) => track.id === selectedTrack && track.page === activePage)
+      ? selectedTrack
+      : MUSIC_TRACKS.find((track) => track.page === activePage)!.id;
     void playTrack(id);
   });
 
@@ -258,12 +448,12 @@ export function initMusicPicker(root: HTMLElement) {
     passwordLink.hidden = false;
     message(passMessage, "");
   });
-  passForm.addEventListener("submit", (event) => {
+  passForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const current = dialog.querySelector<HTMLInputElement>("#music-current-password")!.value;
     const next = dialog.querySelector<HTMLInputElement>("#music-new-password")!.value;
     const confirm = dialog.querySelector<HTMLInputElement>("#music-confirm-password")!.value;
-    if (current !== savedPassword()) {
+    if (await hashPassword(current) !== await savedPasswordHash()) {
       message(passMessage, "Current password is incorrect.", true);
       return;
     }
@@ -271,11 +461,12 @@ export function initMusicPicker(root: HTMLElement) {
       message(passMessage, "Use at least 8 characters for the new password.", true);
       return;
     }
-    if (next !== confirm) {
+    const [nextHash, confirmHash] = await Promise.all([hashPassword(next), hashPassword(confirm)]);
+    if (nextHash !== confirmHash) {
       message(passMessage, "The new passwords don't match.", true);
       return;
     }
-    setPassword(next);
+    setPasswordHash(nextHash);
     passForm.reset();
     passForm.hidden = true;
     passwordLink.hidden = false;
@@ -289,5 +480,9 @@ export function initMusicPicker(root: HTMLElement) {
     sound.setExternalMusicActive(false);
     message(playerMessage, "The audio file couldn't be loaded.", true);
   });
+  window.addEventListener("pagehide", () => {
+    if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
+    Object.values(archiveReaders).forEach((reader) => { void reader?.close(); });
+  }, { once: true });
   render();
 }
