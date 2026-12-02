@@ -199,6 +199,7 @@ export function initMusicPicker(root: HTMLElement) {
   const playTrack = async (id: MusicTrackId) => {
     const track = MUSIC_TRACKS.find((item) => item.id === id);
     if (!track) return;
+    sound.toggle(true);
     if (selectedTrack !== id) {
       audio.pause();
       selectedTrack = id;
@@ -218,6 +219,15 @@ export function initMusicPicker(root: HTMLElement) {
     }
     render();
   };
+
+  sound.onChange((enabled) => {
+    if (enabled || audio.paused) return;
+    audio.pause();
+    audio.currentTime = 0;
+    sound.setExternalMusicActive(false);
+    message(playerMessage, "Selected music stopped.");
+    render();
+  });
 
   dialog.querySelectorAll<HTMLButtonElement>("[data-music-track]").forEach((button) => {
     button.addEventListener("click", () => {
