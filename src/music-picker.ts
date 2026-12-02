@@ -1,5 +1,5 @@
 import { sound } from "./audio";
-import { BlobReader, BlobWriter, ZipReader, type FileEntry } from "@zip.js/zip.js";
+import { BlobReader, BlobWriter, ERR_HTTP_RANGE, HttpReader, ZipReader, type FileEntry } from "@zip.js/zip.js";
 
 const PASSWORD_SALT = "30cc7e6518e667b64feb7c3d48090e0a";
 const PASSWORD_HASH = "22cbf07423002f7e09c6c391897c28e6f71131a1968f1f045c818433c572df63";
@@ -204,11 +204,20 @@ export function initMusicPicker(root: HTMLElement) {
       if (!password) throw new Error("Enter the ZIP password to open page 2.");
       archiveLoads[page] = (async () => {
         const archivePath = page === 1 ? MUSIC_ARCHIVE_PATH : PAGE_TWO_ARCHIVE_PATH;
-        const response = await fetch(archivePath);
-        if (!response.ok) throw new Error("The protected music archive could not be loaded.");
-        const reader = new ZipReader(new BlobReader(await response.blob()), { password, useWebWorkers: false });
+        const readerOptions = { password, useWebWorkers: false } as const;
+        let reader: ZipReader<any> = new ZipReader(new HttpReader(archivePath, { useRangeHeader: true, combineSizeEocd: true }), readerOptions);
+        let entries;
+        try {
+          entries = await reader.getEntries();
+        } catch (error) {
+          await reader.close();
+          if (!(error instanceof Error) || error.message !== ERR_HTTP_RANGE) throw error;
+          const response = await fetch(archivePath);
+          if (!response.ok) throw new Error("The protected music archive could not be loaded.");
+          reader = new ZipReader(new BlobReader(await response.blob()), readerOptions);
+          entries = await reader.getEntries();
+        }
         archiveReaders[page] = reader;
-        const entries = await reader.getEntries();
         archiveEntries[page] = new Map(entries.filter((entry): entry is FileEntry => entry.directory === false).map((entry) => [entry.filename, entry] as const));
       })();
     }
@@ -227,7 +236,17 @@ export function initMusicPicker(root: HTMLElement) {
     const entry = entries.get(track.file);
     if (!entry) throw new Error(`Track ${track.title} is missing from the music archive.`);
     const mimeType = track.file.toLowerCase().endsWith(".mp3") ? "audio/mpeg" : "audio/wav";
-    const blob = await entry.getData(new BlobWriter(mimeType));
+    let lastPercent = -1;
+    const blob = await entry.getData(new BlobWriter(mimeType), {
+      onstart: (total) => message(playerMessage, `Loading ${track.title}: 0% (${Math.ceil(total / 1024 / 1024)} MB)`),
+      onprogress: (progress, total) => {
+        const percent = Math.min(100, Math.floor(progress / Math.max(total, 1) * 100));
+        if (percent !== lastPercent) {
+          lastPercent = percent;
+          message(playerMessage, `Loading ${track.title}: ${percent}%`);
+        }
+      },
+    });
     const nextUrl = URL.createObjectURL(blob);
     if (activeAudioUrl) {
       audio.pause();
@@ -377,6 +396,7 @@ export function initMusicPicker(root: HTMLElement) {
     dialog.setAttribute("aria-labelledby", "music-dialog-player-title");
     message(gateMessage, "");
     render();
+    void getArchiveEntries(1).catch((error) => message(playerMessage, errorText(error), true));
     requestAnimationFrame(() => playButton.focus());
   });
 
