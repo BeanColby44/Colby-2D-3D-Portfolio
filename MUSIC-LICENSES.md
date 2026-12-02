@@ -12,3 +12,14 @@ These recorded tracks are used as optional background music in the portfolio. Th
 License: https://mixkit.co/license/modal/musicFree/
 
 Mixkit permits these tracks in commercial and non-commercial projects and allows use on web platforms. The license does not allow registering the tracks with a rights-management service or using them in CDs/DVDs, video games, or TV/radio broadcasts. Recheck the current license before using these files in another project.
+
+## Chinese cinematic tracks
+
+These tracks were downloaded from Pixabay on 2026-12-01 under the [Pixabay Content License](https://pixabay.com/service/license-summary/). They are included as embedded background music in this portfolio.
+
+| Local file | Track | Artist | Pixabay source |
+| --- | --- | --- | --- |
+| `public/music/china-chinese-asian.mp3` | China Chinese Asian Music | Tunetank | https://pixabay.com/music/build-up-scenes-china-chinese-asian-music-350075/ |
+| `public/music/china-traditional-cinematic.mp3` | China Traditional Cinematic Music | Tunetank | https://pixabay.com/music/china-china-traditional-cinematic-music-347249/ |
+
+Both Pixabay track pages indicate that the tracks are Content ID registered. Keep this source and license record with the files, and check the current license and track pages before reuse or publication elsewhere.

@@ -50,6 +50,7 @@ export class SoundEngine {
   ctx: AudioContext | null = null;
   enabled: boolean;
   musicEnabled: boolean;
+  private externalMusicActive = false;
   musicVolume = 0.45;
   trackId: MusicTrackId = DEFAULT_TRACK;
   private master!: GainNode;
@@ -85,7 +86,9 @@ export class SoundEngine {
       savedVolume = localStorage.getItem("background-music-volume");
     } catch {}
     this.enabled = saved !== "off";
-    this.musicEnabled = false;
+    let savedMusic: string | null = null;
+    try { savedMusic = localStorage.getItem("background-music"); } catch {}
+    this.musicEnabled = savedMusic !== "off";
     if (savedVolume !== null && Number.isFinite(Number(savedVolume))) this.musicVolume = Math.min(1, Math.max(0, Number(savedVolume)));
     if (MUSIC_TRACKS.some((track) => track.id === savedTrack)) this.trackId = savedTrack as MusicTrackId;
   }
@@ -171,7 +174,7 @@ export class SoundEngine {
 
     this.nextTime = ctx.currentTime + 0.1;
     window.setInterval(() => this.schedule(), 25);
-    this.music.gain.setTargetAtTime(this.musicEnabled ? this.musicVolume : 0, ctx.currentTime, 1.5);
+    this.music.gain.setTargetAtTime(this.musicEnabled && !this.externalMusicActive ? this.musicVolume : 0, ctx.currentTime, 1.5);
     this.musicFilter.frequency.setTargetAtTime(trackById(this.trackId).filter, ctx.currentTime, 0.5);
     this.applyIntensity();
 
@@ -201,16 +204,28 @@ export class SoundEngine {
     this.musicEnabled = on;
     try { localStorage.setItem("background-music", on ? "on" : "off"); } catch {}
     if (this.ctx) {
-      this.music.gain.setTargetAtTime(on ? this.musicVolume : 0, this.ctx.currentTime, 0.25);
+      this.music.gain.setTargetAtTime(on && !this.externalMusicActive ? this.musicVolume : 0, this.ctx.currentTime, 0.25);
       if (on) this.ctx.resume();
     }
     this.musicListeners.forEach((fn) => fn(on));
   }
 
+  setExternalMusicActive(active: boolean) {
+    this.externalMusicActive = active;
+    if (this.ctx) {
+      const audible = this.musicEnabled && !active;
+      this.music.gain.setTargetAtTime(audible ? this.musicVolume : 0, this.ctx.currentTime, 0.25);
+      if (audible) {
+        this.nextTime = this.ctx.currentTime + 0.05;
+        this.ctx.resume();
+      }
+    }
+  }
+
   setMusicVolume(value: number) {
     this.musicVolume = Math.min(1, Math.max(0, value));
     try { localStorage.setItem("background-music-volume", String(this.musicVolume)); } catch {}
-    if (this.ctx) this.music.gain.setTargetAtTime(this.musicEnabled ? this.musicVolume : 0, this.ctx.currentTime, 0.15);
+    if (this.ctx) this.music.gain.setTargetAtTime(this.musicEnabled && !this.externalMusicActive ? this.musicVolume : 0, this.ctx.currentTime, 0.15);
   }
 
   setTrack(id: MusicTrackId) {
@@ -264,7 +279,7 @@ export class SoundEngine {
   /* ---------------- soundtrack sequencer ---------------- */
   private schedule() {
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== "running" || !this.musicEnabled) return;
+    if (!ctx || ctx.state !== "running" || !this.musicEnabled || this.externalMusicActive) return;
     if (this.nextTime < ctx.currentTime - 0.2) this.nextTime = ctx.currentTime + 0.05;
     while (this.nextTime < ctx.currentTime + 0.12) {
       this.playStep(this.step, this.nextTime);
