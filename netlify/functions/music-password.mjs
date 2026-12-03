@@ -4,11 +4,12 @@ import { getStore } from "@netlify/blobs";
 
 const pbkdf2Async = promisify(pbkdf2);
 const scryptAsync = promisify(scrypt);
-const store = getStore("portfolio-music-passwords");
+// Version the store to apply the owner's requested password reset to both pages.
+const store = getStore("portfolio-music-passwords-v2");
 const iterations = 310_000;
 const pageDefaults = {
-  1: { salt: "30cc7e6518e667b64feb7c3d48090e0a", hash: "22cbf07423002f7e09c6c391897c28e6f71131a1968f1f045c818433c572df63" },
-  2: { salt: "00e06af37e96e31eb6ded5664b6d9c89", hash: "bb336efd6ad4234b80e80993977887a0ef02fcb17d4eaf6d19eb0f3b66204956" },
+  1: { salt: "27b3fb41d49c8cc639e25b68481350fa", hash: "8e6eb356b5f07b6d87a3f9c8d22be2829cfacea77e8e5bd0eaacd6ac74df3255" },
+  2: { salt: "dc5fe58a7c008b53b78490e4a6c89a6d", hash: "52096910ec96eda92b31af670a538a73a3d9f70de33674ccbc827e46b1990281" },
 };
 
 function json(body, status = 200) {
@@ -64,7 +65,8 @@ export default async (request) => {
     const hash = await scryptAsync(newPassword, salt, 32);
     await store.set(key, JSON.stringify({ algorithm: "scrypt", salt: salt.toString("hex"), hash: hash.toString("hex") }));
     return json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("Music password function failed:", error);
     return json({ error: "Password service is unavailable. Try again." }, 503);
   }
 };
