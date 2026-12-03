@@ -1,17 +1,8 @@
 import { sound } from "./audio";
 const TRACK_KEY = "portfolio-audio-track";
 const VOLUME_KEY = "portfolio-audio-volume";
-const PASSWORD_ITERATIONS = 310_000;
-const PAGE_PASSWORDS = {
-  1: { salt: "30cc7e6518e667b64feb7c3d48090e0a", hash: "22cbf07423002f7e09c6c391897c28e6f71131a1968f1f045c818433c572df63", key: "portfolio-music-page-1-password-hash" },
-  2: { salt: "00e06af37e96e31eb6ded5664b6d9c89", hash: "bb336efd6ad4234b80e80993977887a0ef02fcb17d4eaf6d19eb0f3b66204956", key: "portfolio-music-page-2-password-hash" },
-} as const;
 
 type MusicPage = 1 | 2;
-let memoryPasswordHashes: Record<MusicPage, string> = {
-  1: PAGE_PASSWORDS[1].hash,
-  2: PAGE_PASSWORDS[2].hash,
-};
 
 const MUSIC_TRACKS = [
   { id: "digital-clouds", title: "Digital Clouds", subtitle: "Chill electronic", artist: "Alejandro Magana (A. M.)", duration: "1:41", file: "digital-clouds", mime: "audio/wav", page: 1 },
@@ -33,22 +24,15 @@ const MUSIC_TRACKS = [
 
 type MusicTrackId = (typeof MUSIC_TRACKS)[number]["id"];
 
-async function hashPassword(value: string, page: MusicPage) {
-  const saltHex = PAGE_PASSWORDS[page].salt;
-  const salt = Uint8Array.from(saltHex.match(/.{2}/g) ?? [], (part) => Number.parseInt(part, 16));
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(value), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_ITERATIONS }, key, 256);
-  return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function savedPasswordHash(page: MusicPage) {
-  try { return localStorage.getItem(PAGE_PASSWORDS[page].key) ?? memoryPasswordHashes[page]; }
-  catch { return memoryPasswordHashes[page]; }
-}
-
-function setPasswordHash(page: MusicPage, hash: string) {
-  memoryPasswordHashes[page] = hash;
-  try { localStorage.setItem(PAGE_PASSWORDS[page].key, hash); } catch {}
+async function passwordRequest(action: "verify" | "change", page: MusicPage, password: string, newPassword?: string) {
+  const response = await fetch("/.netlify/functions/music-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, page, password, newPassword }),
+  });
+  const result = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+  if (!response.ok) throw new Error(result?.error || "Password service is unavailable. Try again.");
+  return result?.ok === true;
 }
 
 const icon = {
@@ -61,14 +45,6 @@ const icon = {
 export function initMusicPicker(root: HTMLElement) {
   const trigger = root.querySelector<HTMLButtonElement>("[data-music-picker]");
   if (!trigger) return;
-  try {
-    const legacyPageOneHash = localStorage.getItem("portfolio-music-password-hash-v2");
-    if (legacyPageOneHash && !localStorage.getItem(PAGE_PASSWORDS[1].key)) {
-      localStorage.setItem(PAGE_PASSWORDS[1].key, legacyPageOneHash);
-    }
-    localStorage.removeItem("portfolio-music-password-hash-v2");
-    localStorage.removeItem("portfolio-music-password");
-  } catch {}
   sound.setMusicEnabled(true);
   sound.setExternalMusicActive(false);
   trigger.hidden = true;
@@ -289,8 +265,14 @@ export function initMusicPicker(root: HTMLElement) {
     const page = Number(form.dataset.passwordForm) as MusicPage;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const enteredHash = await hashPassword(passwordInputs[page].value, page);
-      if (enteredHash !== savedPasswordHash(page)) {
+      let matches: boolean;
+      try {
+        matches = await passwordRequest("verify", page, passwordInputs[page].value);
+      } catch (error) {
+        message(passwordMessages[page], error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
+        return;
+      }
+      if (!matches) {
         message(passwordMessages[page], "That password doesn't match. Try again.", true);
         passwordInputs[page].select();
         return;
@@ -388,23 +370,24 @@ export function initMusicPicker(root: HTMLElement) {
     const current = dialog.querySelector<HTMLInputElement>("#music-current-password")!.value;
     const next = dialog.querySelector<HTMLInputElement>("#music-new-password")!.value;
     const confirm = dialog.querySelector<HTMLInputElement>("#music-confirm-password")!.value;
-    if (await hashPassword(current, activePage) !== savedPasswordHash(activePage)) {
-      message(passwordChangeMessage, "Current page password is incorrect.", true);
-      return;
-    }
     if (next.length < 8) {
       message(passwordChangeMessage, "Use at least 8 characters for the new password.", true);
       return;
     }
-    const [nextHash, confirmHash] = await Promise.all([
-      hashPassword(next, activePage),
-      hashPassword(confirm, activePage),
-    ]);
-    if (nextHash !== confirmHash) {
+    if (next !== confirm) {
       message(passwordChangeMessage, "The new passwords don't match.", true);
       return;
     }
-    setPasswordHash(activePage, nextHash);
+    try {
+      const changed = await passwordRequest("change", activePage, current, next);
+      if (!changed) {
+        message(passwordChangeMessage, "Current page password is incorrect.", true);
+        return;
+      }
+    } catch (error) {
+      message(passwordChangeMessage, error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
+      return;
+    }
     passwordForm.reset();
     passwordForm.hidden = true;
     passwordLink.hidden = false;
