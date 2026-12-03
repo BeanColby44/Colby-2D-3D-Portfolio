@@ -44,7 +44,8 @@ Section text lives in `src/data.ts` (`STRENGTHS`, `WORKFLOW`, `PROBLEMS`, `REACH
 
 ## Deploy (Netlify)
 
-`netlify.toml` is included: build command `npm run build`, publish directory `dist`.
+`netlify.toml` is included: build command `npm run build`, publish directory `dist`, and serverless functions in `netlify/functions`.
+The music page passwords are verified and changed by a Netlify Function, with salted password hashes stored in the site-wide Netlify Blobs store. This makes a password change available in every browser. The function needs to run on Netlify (or through Netlify Dev); the plain Vite dev server does not provide the password endpoint.
 
 ## Visual check
 
