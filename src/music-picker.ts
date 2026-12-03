@@ -25,7 +25,7 @@ const MUSIC_TRACKS = [
 type MusicTrackId = (typeof MUSIC_TRACKS)[number]["id"];
 
 async function passwordRequest(action: "verify" | "change", page: MusicPage, password: string, newPassword?: string) {
-  const response = await fetch("/.netlify/functions/music-password", {
+  const response = await fetch("/api/music-password", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, page, password, newPassword }),
