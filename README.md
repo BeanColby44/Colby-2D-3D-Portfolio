@@ -42,10 +42,9 @@ and writes `src/project-images.json`. Extra images with the same number-to-proje
 Section text lives in `src/data.ts` (`STRENGTHS`, `WORKFLOW`, `PROBLEMS`, `REACH`, `EXPLORING`, …).
 `src/main.ts` maps scroll position to each scene's progress, handles the loader, fades and navigation.
 
-## Deploy (Netlify)
+## Deploy (Vercel)
 
-`netlify.toml` is included: build command `npm run build`, publish directory `dist`, and serverless functions in `netlify/functions`.
-The music page passwords are verified and changed by a Netlify Function, with salted password hashes stored in the site-wide Netlify Blobs store. This makes a password change available in every browser. The function needs to run on Netlify (or through Netlify Dev); the plain Vite dev server does not provide the password endpoint.
+Use `npm run build` with `dist` as the output directory. Vercel serves the password endpoint from `api/music-password.mjs` and stores salted password hashes in Upstash Redis. Connect the Upstash Redis integration to the Vercel project so it provides the Redis REST URL and token environment variables, then redeploy. This makes password changes available in every browser.
 
 ## Visual check
 
