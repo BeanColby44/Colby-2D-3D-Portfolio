@@ -593,6 +593,16 @@ body.show-flat #flat { visibility: visible; opacity: 1; }
 .flat-identity article { padding: 16px 18px; }
 .flat-identity b { display: block; font-size: 16px; }
 .flat-identity span { color: var(--muted); font-size: 14px; }
+.flat-certifications {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(160, 170, 255, 0.14);
+  border-radius: 18px;
+  background: rgba(14, 16, 36, 0.76);
+}
+.flat-certifications .flat-kicker { margin: 0 0 10px; }
+.flat-certifications ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.flat-certifications li { padding: 7px 10px; border: 1px solid rgba(160, 170, 255, 0.16); border-radius: 999px; color: #d5daf5; font-size: 12.5px; }
 
 .flat-stats {
   list-style: none;
@@ -709,6 +719,11 @@ body.show-flat #flat { visibility: visible; opacity: 1; }
   margin-right: auto;
 }
 .flat-post h3 { margin: 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; }
+.flat-post-summary { margin: 0; color: #d5daf5; font-size: 13.5px; line-height: 1.5; }
+.flat-post-details { color: #d5daf5; font-size: 12.5px; line-height: 1.5; }
+.flat-post-details summary { color: #9ae6ff; cursor: pointer; font-weight: 650; }
+.flat-post-details ul { margin: 8px 0 0; padding-left: 17px; }
+.flat-post-details li { margin: 5px 0; }
 .flat-role-when,
 .flat-role-co,
 .flat-role-place,
@@ -1020,6 +1035,9 @@ body.show-flat #flat { visibility: visible; opacity: 1; }
 .flat-mail.is-copied .flat-copy { display: none; }
 .flat-mail.is-copied .flat-copied { display: inline; }
 .flat-mail:hover { color: #fff; }
+.flat-phone { margin: 6px 0 0 !important; font-size: 14px; }
+.flat-phone a { color: #d5daf5; text-decoration: none; }
+.flat-phone a:hover { color: #9ae6ff; }
 .flat-icon {
   display: inline-flex;
   align-items: center;
