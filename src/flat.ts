@@ -350,11 +350,6 @@ if (root) {
                 <h3>${esc(job.title)}</h3>
                 <p class="flat-role-co">${ICON.work}<span>${esc(job.company)}</span></p>
                 <p class="flat-role-place">${ICON.pin}<span>${esc(job.place)}</span></p>
-                <p class="flat-post-summary">${esc(job.summary)}</p>
-                <details class="flat-post-details">
-                  <summary>Experience highlights</summary>
-                  <ul>${job.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
-                </details>
               </article>
             </li>`).join("")}
         </ol>

@@ -39,9 +39,6 @@ export function jobPanel(i: number) {
       <p class="job-co">${esc(j.company)}</p>
       <p class="job-when">${esc(j.start)} – ${esc(j.end)}</p>
       <p class="job-place">${esc(j.place)}</p>
-      <p class="job-sum">${esc(j.summary)}</p>
-      <ul class="job-points">${j.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
-      <div class="jg">${j.groups.map((group) => `<div class="jg-row" style="--c:${group.color}"><b class="jg-k">${esc(group.group)}</b><div class="jg-items">${group.items.map((item) => `<span class="stack-word">${esc(item)}</span>`).join("")}</div></div>`).join("")}</div>
     </div>`;
 }
 
