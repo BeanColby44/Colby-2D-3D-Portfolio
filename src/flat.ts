@@ -195,7 +195,7 @@ if (root) {
         <a href="#flat-experience">Experience</a>
         <a href="#flat-contact">Contact</a>
       </nav>
-      <button type="button" class="flat-music" data-music-picker aria-label="Choose background music" title="Background music">
+      <button type="button" class="flat-music" data-music-picker aria-label="Choose a theme" title="Theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6" cy="18.5" rx="3" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="18" cy="16.5" rx="3" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
       </button>
       <button type="button" class="flat-mute" data-sound aria-pressed="true" aria-label="Mute sound">
