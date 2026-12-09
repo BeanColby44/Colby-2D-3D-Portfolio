@@ -254,6 +254,10 @@ body:not(.ready) .hero-copy .rv, body:not(.ready) .scroll-hint { opacity: 0 !imp
 }
 .career-edu .flat-degree { height: 100%; padding: 22px 22px; }
 .career-edu .flat-mark { width: 108px; height: 108px; }
+.career-certs { width: min(860px, 100%); align-self: center; }
+.career-certs > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 14vh; overflow: auto; }
+.career-certs > div span { padding: 5px 9px; border: 1px solid rgba(160,170,255,.2); border-radius: 999px; color: #d5daf5; font-size: 11px; background: rgba(14,16,36,.72); }
+.career-certs .kicker { margin-bottom: 5px; text-align: center; }
 @media (max-width: 720px), (max-height: 680px) {
   .career-edu { inset: 76px 16px 16px; gap: 8px; }
   .career-edu .flat-edu-grid { grid-template-columns: 1fr; gap: 12px; }
@@ -261,6 +265,7 @@ body:not(.ready) .hero-copy .rv, body:not(.ready) .scroll-hint { opacity: 0 !imp
   .career-edu .flat-degree { height: auto; padding: 16px 16px; }
   .career-edu .flat-mark { width: 72px; height: 72px; }
   .career-edu .flat-degree h3 { font-size: 22px; }
+  .career-certs > div { max-height: 10vh; }
 }
 .job-card {
   --ink: #c4b5fd;

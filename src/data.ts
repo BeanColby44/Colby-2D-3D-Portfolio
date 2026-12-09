@@ -1,19 +1,20 @@
-// All portfolio content lives here. Sources: résumé PDF (Nov 2026), project list (.docx), skills list (1.txt).
+// Shared portfolio content lives here. Career facts and skills follow the résumé PDF (Dec 2026).
 
 export const PROFILE = {
   name: "COLBY BEAN",
   displayName: "Colby Bean",
-  title: "Full Stack Engineer",
-  tagline: "7+ years building enterprise web applications, scalable backend systems, and cloud-based software.",
+  title: "Senior Full Stack Engineer",
+  tagline: "7+ years leading full-stack web, backend, mobile, and AI platforms from architecture through launch.",
   location: "Winter Park, FL",
   email: "colbybean321@gmail.com",
+  phone: "+1 689-260-2573",
   linkedin: "https://linkedin.com/in/colby-bean-922179449/",
   github: "https://github.com/BeanColby44",
   resume: "Colby-Bean-Resume.pdf",
   summary: [
-    "Senior Full Stack & Mobile Engineer with deep expertise architecting scalable web and cross-platform mobile applications using Java, C#, .NET, React, and TypeScript.",
-    "Experienced in delivering high-concurrency mobile solutions (React Native, .NET MAUI, Blazor Hybrid) alongside cloud-native architectures on AWS and Google Cloud.",
-    "Proven adaptability across enterprise stacks—when project requirements called for Python-based AI and research workflows, rapidly learned Python and Django to build and ship production platforms serving 100,000+ participants.",
+    "Senior full-stack software engineer with 7+ years leading the design, setup, and launch of reliable web platforms, backend services, and iOS and Android apps.",
+    "I lead system architecture and core services across C#/.NET, React, Angular, JavaScript and TypeScript, Java, and Python. I use AI coding tools daily to move faster while keeping quality high.",
+    "My work helps customers find products faster, automates manual operations, and keeps high-traffic apps running smoothly. I also build practical AI assistants that connect securely to company data across Azure, AWS, and Google Cloud.",
   ],
   education: {
     degree: "Bachelor of Science in Computer Science",
@@ -58,75 +59,70 @@ const job = (j: Omit<Job, "stack" | "groups"> & { groups: [keyof typeof G, strin
   return { ...j, groups, stack: groups.flatMap((g) => g.items) };
 };
 
-// Career copy and skills follow the résumé (Nov 2026).
+// Career copy and skills follow the résumé (Dec 2026).
 export const EXPERIENCE: Job[] = [
   job({
-    start: "11/2024", end: "10/2026", title: "Full Stack Engineer", company: "ZCO Corporation", type: "Contract · Nashua", place: "Nashua",
-    summary: "Developed web and mobile applications for financial technology and business platforms, with a focus on secure backend systems, application performance, and simpler business processes.",
+    start: "11/2024", end: "10/2026", title: "Senior Full Stack Engineer", company: "ZCO Corporation", type: "Contract · Nashua", place: "Nashua",
+    summary: "Led architecture, code reviews, and technical mentorship for enterprise web portals and mobile apps supporting about 200,000 active users, with a focus on .NET, React, Angular, mobile, and generative AI on Azure.",
     points: [
-      "Developed web applications using React, Java, and Spring Boot, improving system performance and efficiency.",
-      "Built cross-platform mobile applications using React Native, C#, .NET MAUI, and Blazor Hybrid for iOS and Android.",
-      "Developed RESTful APIs using Node.js, Express.js, and TypeScript to connect frontend applications with backend services.",
-      "Managed application data using MongoDB, PostgreSQL, and MySQL, improving data storage and retrieval.",
-      "Optimized backend services using Java and SQL to reduce manual processing and improve system efficiency.",
-      "Improved API security, authentication, and data synchronization for reliable web and mobile applications.",
-      "Built reusable components and added automated tests, speeding up development by 50%.",
+      "Led architectural design, code reviews, and team mentorship for enterprise web portals and mobile applications built with C#, ASP.NET Core, React, Angular, and TypeScript, supporting about 200,000 active users.",
+      "Built reusable React and TypeScript component libraries with Redux and Context API, delivering accessible, responsive interfaces with product and design teams.",
+      "Designed AI conversational assistants and intelligent product search with Python, FastAPI, and Azure OpenAI, using RAG, document chunking, vector embeddings, and grounded retrieval over .NET services.",
+      "Engineered real-time notifications and synchronization with SignalR and WebSockets, alongside .NET MAUI, Blazor Hybrid, and React Native apps.",
+      "Standardized OAuth 2.0 and JWT authentication, optimized SQL Server and PostgreSQL schemas, and expanded xUnit, Jest, and Playwright coverage, improving team delivery efficiency by 32%.",
     ],
     groups: [
-      ["fe", ["React", "TypeScript", "JavaScript"]],
-      ["mo", ["React Native", ".NET MAUI", "Blazor Hybrid", "iOS", "Android"]],
-      ["be", ["Java", "Spring Boot", "Node.js", "Express.js", "C#", ".NET", "REST APIs", "Authentication", "API Security"]],
-      ["db", ["MongoDB", "PostgreSQL", "MySQL", "SQL"]],
-      ["pr", ["Automated Testing", "Data Synchronization"]],
+      ["fe", ["React", "Angular", "TypeScript", "Redux", "Context API", "WCAG"]],
+      ["mo", [".NET MAUI", "Blazor Hybrid", "React Native", "iOS", "Android"]],
+      ["be", ["C#", ".NET", "ASP.NET Core", "Python", "FastAPI", "SignalR", "WebSockets", "OAuth 2.0", "JWT"]],
+      ["db", ["SQL Server", "PostgreSQL"]],
+      ["ai", ["Azure OpenAI", "RAG", "Vector Embeddings", "Conversational AI"]],
+      ["pr", ["xUnit", "Jest", "Playwright", "Code Reviews", "Technical Mentorship"]],
     ],
   }),
   job({
-    start: "10/2021", end: "10/2024", title: "Backend Developer", company: "Arbisoft", type: "Contract · Plano", place: "Plano",
-    summary: "Developed AI-powered healthcare applications and IT solutions, improving research workflows, automating business processes, and building scalable web applications.",
+    start: "10/2021", end: "10/2024", title: "Full Stack & Backend Engineer", company: "Arbisoft", type: "Contract · Plano", place: "Plano",
+    summary: "Built distributed .NET and Python healthcare systems, React and Next.js portals, and data and AI automation for a research platform serving over 100,000 participants.",
     points: [
-      "Developed healthcare web applications using Python, Django, React, and TypeScript to improve business workflows.",
-      "Built RESTful APIs and backend services using Python and Django, following development patterns similar to Ruby on Rails.",
-      "Integrated LLM APIs and OCR to automate data extraction and reduce manual research tasks by 70%.",
-      "Used Claude Code, Codex, and context engineering to speed up development and reduce coding time by 30%.",
-      "Implemented background processing using Redis and Celery to handle asynchronous tasks efficiently.",
-      "Managed application deployments using Docker, Kubernetes, and Google Cloud to improve scalability and reliability.",
+      "Built responsive participant onboarding and researcher study-management portals with React, Next.js, and TypeScript, improving SSR and client-state flows for a platform serving 100,000+ participants.",
+      "Built partner data integrations and REST services in C#/.NET and connected Python Django and Django REST Framework services to data science and AI pipelines.",
+      "Engineered OCR and document-processing workflows, later adding LLM-assisted clinical record extraction with Redis and Celery workers to cut manual study screening by 70%.",
+      "Designed partitioned PostgreSQL tables and GIN-indexed JSONB storage for cohort queries, deploying Docker services on Google Cloud and Kubernetes.",
     ],
     groups: [
-      ["fe", ["React", "TypeScript"]],
-      ["be", ["Python", "Django", "REST APIs"]],
-      ["ai", ["LLM APIs", "OCR", "Claude Code", "Codex", "Context Engineering"]],
-      ["db", ["Redis"]],
+      ["fe", ["React", "Next.js", "TypeScript", "SSR"]],
+      ["be", ["C#", ".NET", "Python", "Django", "Django REST Framework", "REST APIs"]],
+      ["ai", ["LLM Integration", "OCR", "Clinical Document Processing"]],
+      ["db", ["PostgreSQL", "JSONB", "Redis"]],
       ["cl", ["Celery", "Docker", "Kubernetes", "Google Cloud"]],
-      ["pr", ["Agile", "Code Review"]],
+      ["pr", ["Data Pipelines", "Healthcare Data Privacy"]],
     ],
   }),
   job({
     start: "07/2019", end: "09/2021", title: "Software Engineer", company: "Designli", type: "Greenville", place: "Greenville",
-    summary: "Developed SaaS platforms, business applications, and e-commerce websites, with a focus on responsive applications, website performance, and automated business workflows.",
+    summary: "Built about five SaaS and e-commerce applications with .NET and Java backends, responsive React frontends, SQL optimization, and AWS delivery.",
     points: [
-      "Developed responsive websites using WordPress, Elementor, PHP, MySQL, HTML, CSS, JavaScript, and jQuery.",
-      "Built web applications using Angular, TypeScript, C#, Go, .NET, and SQL Server to improve performance and reliability.",
-      "Improved website loading speed, mobile responsiveness, and user experience across different devices.",
-      "Implemented SEO improvements, including metadata, image optimization, and website structure updates.",
-      "Integrated third-party APIs to automate business processes and connect applications with external services.",
-      "Automated cloud deployments using AWS, Terraform, and GitHub Actions to simplify release processes.",
+      "Built and launched about five client SaaS and e-commerce applications, primarily with C#/.NET and ASP.NET Core, plus Java and Spring Boot for select projects.",
+      "Developed responsive React, TypeScript, HTML, and CSS frontends in close collaboration with product managers and designers.",
+      "Designed normalized SQL Server and PostgreSQL schemas, tuned slow queries, and optimized asset delivery, improving app load speed by 50%.",
+      "Integrated payment gateways and REST APIs, wrote automated unit and integration tests, and supported AWS deployments and GitHub Actions CI/CD.",
     ],
     groups: [
-      ["fe", ["Angular", "TypeScript", "JavaScript", "jQuery", "HTML5", "CSS3", "WordPress", "Elementor"]],
-      ["be", ["PHP", "C#", "Go", ".NET", "REST APIs"]],
-      ["db", ["MySQL", "SQL Server"]],
-      ["cl", ["AWS", "Terraform", "GitHub Actions", "CI/CD"]],
-      ["pr", ["SEO", "Responsive Web Design"]],
+      ["fe", ["React", "TypeScript", "HTML5", "CSS3"]],
+      ["be", ["C#", ".NET", "ASP.NET Core", "Java", "Spring Boot", "REST APIs"]],
+      ["db", ["SQL Server", "PostgreSQL"]],
+      ["cl", ["AWS", "GitHub Actions", "CI/CD"]],
+      ["pr", ["Automated Testing", "Payment Gateways", "Performance Optimization"]],
     ],
   }),
 ];
 
 export const ACHIEVEMENTS = [
-  { title: "Raised Engineering Efficiency by 32%", text: "Strengthened API security and automated regression testing, lifting engineering efficiency by 32%." },
-  { title: "Cut Manual Research by 70%", text: "Integrated LLM and OCR services to automate clinical document extraction and cut manual research time by 70%." },
-  { title: "Boosted Load Speed by 50%", text: "Tuned SQL Server and PostgreSQL plans and React rendering, boosting application load speed by 50%." },
-  { title: "Optimized Backend Processing", text: "Tuned Java and SQL services to reduce manual processing and improve storage, retrieval, and system efficiency." },
-  { title: "Strengthened Cloud Delivery", text: "Deployed with Docker, Kubernetes, Google Cloud, AWS, Terraform, and GitHub Actions to make releases more reliable." },
+  { title: "Supported ~200K Active Users", text: "Led architecture and delivery of enterprise web portals and mobile applications used by about 200,000 active users." },
+  { title: "Cut Study Screening Time by 70%", text: "Automated clinical document extraction and study screening with OCR, LLMs, Redis, and Celery workers." },
+  { title: "Improved Team Delivery Efficiency by 32%", text: "Standardized authentication, improved database schemas, and expanded automated test coverage across the team." },
+  { title: "Improved App Load Speeds by 50%", text: "Tuned SQL Server and PostgreSQL query plans and optimized frontend asset delivery." },
+  { title: "Launched ~5 SaaS and Commerce Apps", text: "Built client-facing platforms with C#/.NET, Java, React, and TypeScript at Designli." },
 ];
 
 export interface SkillGroup {
@@ -136,30 +132,43 @@ export interface SkillGroup {
   items: string[];
 }
 
+export const CERTIFICATIONS = [
+  "Software Engineer Certificate — HackerRank",
+  "Frontend Developer (React) Certificate — HackerRank",
+  "Angular (Intermediate) Certificate — HackerRank",
+  "Go (Intermediate) Certificate — HackerRank",
+  "Node.js (Intermediate) Certificate — HackerRank",
+  "AWS Knowledge",
+];
+
 export const SKILLS: SkillGroup[] = [
   {
     name: "Frontend Development", short: "Frontend", color: "#22d3ee",
-    items: ["React.js", "Angular", "Next.js", "JavaScript", "TypeScript", "HTML5", "CSS3", "Tailwind CSS"],
+    items: ["Angular", "TypeScript", "JavaScript", "React", "Next.js", "Redux", "Context API", "Tailwind CSS", "HTML5", "CSS3", "WCAG"],
   },
   {
     name: "Backend Development", short: "Backend", color: "#8b5cf6",
-    items: ["Python", "Django", "Django REST Framework", "FastAPI", "Flask", "Java", "Spring Boot", "Spring Framework", "C#", "ASP.NET Core", ".NET", "Node.js", "PHP", "Laravel", "REST APIs"],
+    items: ["Java 8+", "Spring Boot", "Spring Framework", "Hibernate / JPA", "QueryDSL", "Python", "FastAPI", "Django", "Flask", "C#", ".NET", "ASP.NET Core", "REST APIs"],
   },
   {
-    name: "Databases", short: "Databases", color: "#3b82f6",
-    items: ["PostgreSQL", "MySQL", "SQL Server", "MongoDB", "Redis", "SQL", "Database Design", "Query Optimization"],
+    name: "Databases & Caching", short: "Data", color: "#3b82f6",
+    items: ["SQL Server", "PostgreSQL", "MySQL", "Redis", "SQLite"],
   },
   {
-    name: "AI & LLM Engineering", short: "AI & LLM", color: "#e879f9",
-    items: ["Generative AI", "LLM APIs", "AI Agents", "Agent Orchestration", "MCP", "LangChain", "RAG", "OCR", "Document Processing", "Machine Learning", "Claude Code", "OpenAI Codex", "Cursor"],
+    name: "AI & Generative AI", short: "AI", color: "#e879f9",
+    items: ["LLM Integration", "Azure OpenAI", "RAG", "Conversational AI", "AI Assistants", "OCR", "Document Processing", "Claude Code", "Cursor"],
   },
   {
-    name: "Cloud & DevOps", short: "Cloud", color: "#38bdf8",
-    items: ["AWS", "Google Cloud", "Azure", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "CI/CD", "Azure App Service", "Azure Functions", "Azure DevOps"],
+    name: "DevSecOps, CI/CD & Testing", short: "DevSecOps", color: "#f472b6",
+    items: ["Jenkins", "GitHub Actions", "SonarQube", "Artifactory / Nexus", "Git", "Test-Driven Development", "JUnit", "Pytest", "Jest", "Playwright", "xUnit", "Code Coverage"],
+  },
+  {
+    name: "Cloud, Containers & Linux", short: "Cloud", color: "#38bdf8",
+    items: ["AWS", "Kubernetes", "OpenShift", "Docker", "Linux", "Bash", "Azure", "Google Cloud", "Terraform"],
   },
   {
     name: "Mobile Development", short: "Mobile", color: "#a78bfa",
-    items: ["React Native", ".NET MAUI", "Kotlin", "iOS", "Android", "Mobile Backend Services", "API Integration", "Data Synchronization"],
+    items: [".NET MAUI", "React Native", "Blazor Hybrid", "iOS", "Android", "Offline Synchronization"],
   },
 ];
 
@@ -187,9 +196,9 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     slug: "joinedbio", name: "JoinedBio", sub: "AI-Powered Health Research Marketplace", cat: "platform", featured: true,
-    summary: "A digital health research marketplace that connects prospective participants with organizations running studies. Web portals, backend APIs, and asynchronous processing support participant information, study coordination, and AI-assisted research workflows.",
-    role: "Built the user-facing portals and API gateway with React, Next.js, TypeScript, and Node.js (NestJS), backed by PostgreSQL and Redis. Built a separate C# and .NET microservice that normalized partner health records and synced them through REST APIs. Used Claude Code, Cursor, Codex, and GitHub Copilot to shorten an estimated one-year roadmap to six months, and paired strict eligibility rules with LLM reasoning so manual review time fell by 70%. Packaged the Node.js and .NET services in Docker for Google Cloud and Kubernetes.",
-    tags: ["C#", ".NET", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "PostgreSQL", "Redis", "LLM APIs", "AI Integration", "Docker", "Git", "Google Cloud", "Kubernetes", "Claude Code", "Cursor", "Codex"],
+    summary: "A health research marketplace that matches prospective participants to clinical studies. Responsive onboarding and researcher portals connect to OCR and AI-assisted screening workflows while protecting sensitive health data.",
+    role: "Built participant onboarding and researcher study-management portals with React, Next.js, and TypeScript. Engineered Python/Django and C#/.NET REST APIs with Redis and Celery workers for OCR and LLM-assisted record extraction and partner health-data syncs. Designed indexed PostgreSQL JSONB schemas for multi-criteria study matching and deployed containerized services on Google Cloud and Kubernetes.",
+    tags: ["React", "Next.js", "TypeScript", "Python", "Django", "C#", ".NET", "PostgreSQL", "Redis", "Celery", "LLM Integration", "OCR", "Google Cloud", "Kubernetes"],
     url: "https://joined.bio/", linkLabel: "Visit website",
   },
   {
@@ -201,9 +210,9 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "tdj-golf", name: "TDJ Golf", sub: "Social Golf, Stats & Fantasy", cat: "platform", featured: true,
-    summary: "A sports-tech platform where amateur golfers organize private group games, track round statistics, follow live Pro Tour leaderboards, and compete in fantasy contests. The web app pairs Angular views with Java services and MySQL, including Early Access onboarding.",
-    role: "Built modular Angular and TypeScript dashboards for private groups, stat tracking, and Early Access onboarding. Engineered Java and Spring Boot APIs for group rules, live scoring, notifications, and free versus premium access. Designed MySQL schemas for profiles, rosters, round histories, and fantasy standings, and synced Pro Tour leaderboards, odds, and news into the client.",
-    tags: ["Angular", "TypeScript", "Java", "Spring Boot", "MySQL", "RESTful APIs", "Relational Database Design", "Sports Data & Leaderboard Integration", "Role-Based Authentication", "Agile Development"],
+    summary: "A social golf platform for private group play, round-stat tracking, live Pro Tour leaderboards, and fantasy contests, with real-time scoring and tiered memberships.",
+    role: "Built modular, mobile-friendly Angular and TypeScript dashboards for private golf groups, round statistics, and Early Access onboarding. Engineered Java and Spring Boot REST APIs and scheduled ingestion services for live leaderboards, tournament odds, and scoring. Designed indexed relational schemas for golfer profiles, group rosters, multi-round stats, and fantasy standings.",
+    tags: ["Angular", "TypeScript", "Java", "Spring Boot", "MySQL", "REST APIs", "Scheduled Data Ingestion", "Live Scoring", "Fantasy Standings"],
     url: "https://tdjgolf.com/", linkLabel: "Visit website",
   },
   {
@@ -229,9 +238,9 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "freightmate", name: "Freightmate", sub: "Fleet Management & Logistics SaaS", cat: "platform", featured: true,
-    summary: "A fleet management and logistics platform for dispatch, trip coordination, fleet visibility, invoicing, and reporting. Operational screens stay connected to the services transportation teams use each day.",
-    role: "Refactored SQL Server queries and indexing so the live fleet map loaded about 70% faster and data-retrieval I/O fell by 95%. Built GPS, ELD, and driver-app tracking with SMS alerts on geofence entry and exit, and a C# and .NET scheduling API covering about 12,000 automated loads a year plus AI extraction for rate confirmations. Rebuilt the React design system, shipped a reporting suite for about one million rows, and set up AWS, Terraform, and GitHub Actions releases.",
-    tags: ["React", "TypeScript", "JavaScript", "C#", ".NET", "SQL Server", "AWS", "Terraform", "GitHub Actions", "REST APIs", "GPS/ELD Telematics Integration", "Agile/Scrum"],
+    summary: "A logistics billing and financial-reconciliation platform that replaced fragmented spreadsheets with real-time dispatch, fleet visibility, trip updates, and automated invoicing.",
+    role: "Built dispatch and fleet-tracking dashboards with React, Angular, and TypeScript. Developed C#/.NET and Java REST services connected to SQL Server to process live trip logs and automate customer invoicing. Provisioned cloud infrastructure and CI/CD pipelines across Azure and AWS using Terraform and GitHub Actions.",
+    tags: ["React", "Angular", "TypeScript", "C#", ".NET", "Java", "SQL Server", "REST APIs", "Azure", "AWS", "Terraform", "GitHub Actions"],
     url: "https://www.freightmateapp.com/", linkLabel: "Visit website",
   },
   {
@@ -284,18 +293,18 @@ export const METRICS = [
 
 /** 03 · Experience snapshot: professional strengths */
 export const STRENGTHS = [
-  { title: "Enterprise web applications", text: "React, Angular, and TypeScript applications for SaaS, finance, and healthcare platforms." },
-  { title: "Backend services & APIs", text: "Java, Spring Boot, Python, Django, Node.js, and C# services with REST APIs and SQL." },
-  { title: "Mobile-connected systems", text: "React Native, .NET MAUI, and Blazor Hybrid apps for iOS and Android." },
-  { title: "Cloud & delivery", text: "Docker, Kubernetes, AWS, Google Cloud, Terraform, and CI/CD pipelines." },
-  { title: "AI-assisted engineering", text: "LLM APIs, OCR, Claude Code, Codex, and context engineering in product work." },
+  { title: "Enterprise architecture", text: "Led design and delivery of web portals and mobile applications supporting about 200,000 active users." },
+  { title: "Full-stack platforms", text: "C#/.NET and Java services with React, Angular, TypeScript, and responsive product interfaces." },
+  { title: "AI and healthcare workflows", text: "Built Azure OpenAI assistants, RAG search, and OCR workflows for clinical data and study screening." },
+  { title: "Real-time mobile systems", text: "Connected iOS and Android apps with .NET MAUI, Blazor Hybrid, React Native, SignalR, and WebSockets." },
+  { title: "Secure, reliable delivery", text: "Improved OAuth/JWT security, automated testing, and cloud delivery across Azure, AWS, and Google Cloud." },
 ];
 
 /** 07 · How I build: workflow from idea to launch */
 export const WORKFLOW = [
   { step: "Discover", text: "Clarify goals, users and constraints; map the data, integrations and edge cases." },
   { step: "Architect", text: "Design APIs, data models and services, and choose a stack that will scale." },
-  { step: "Build", text: "Reusable frontend components and Go / Python / .NET services, with AI-assisted development." },
+  { step: "Build", text: "Reusable React and Angular interfaces with C#/.NET, Java, and Python services." },
   { step: "Test", text: "Automated tests, API validation and code reviews before anything ships." },
   { step: "Ship", text: "Docker images, CI/CD pipelines and Terraform-managed cloud environments." },
   { step: "Operate", text: "Monitor, debug production issues and keep improving performance." },
@@ -303,10 +312,10 @@ export const WORKFLOW = [
 
 /** 08 · How I solve problems */
 export const PROBLEMS = [
-  { problem: "Mobile data drifting out of sync", solution: "Built Go REST APIs for the mobile apps with stricter validation and synchronization handling.", stack: ["Go", "REST APIs", "Authentication"] },
-  { problem: "Slow backend processing", solution: "Profiled Golang microservices and tuned PostgreSQL queries on the hot paths.", stack: ["Go", "PostgreSQL", "Microservices"] },
-  { problem: "Repetitive manual operations", solution: "Moved recurring work into asynchronous jobs and automated data workflows.", stack: ["Python", "Celery", "Redis"] },
-  { problem: "Slow, risky releases", solution: "Containerized services and automated build-test-deploy pipelines.", stack: ["Docker", "Kubernetes", "CI/CD"] },
+  { problem: "Manual clinical study screening", solution: "Automated record extraction and eligibility workflows with OCR, LLMs, Redis, and Celery.", stack: ["OCR", "LLM Integration", "Redis", "Celery"] },
+  { problem: "AI search without grounded answers", solution: "Added RAG with document chunking and vector embeddings over existing .NET services.", stack: ["Azure OpenAI", "RAG", "Vector Embeddings"] },
+  { problem: "Web and mobile data falling out of sync", solution: "Built real-time notifications and data synchronization with SignalR and WebSockets.", stack: ["SignalR", "WebSockets", ".NET MAUI"] },
+  { problem: "Slow application experiences", solution: "Tuned SQL query plans and frontend asset delivery, improving application load speeds by 50%.", stack: ["SQL Server", "PostgreSQL", "Performance"] },
 ];
 
 /** 09 · Engineering impact: places the shipped projects serve (for the globe) */

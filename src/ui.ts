@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, CATEGORIES, EXPERIENCE, METRICS, PROFILE, PROJECTS, SKILLS, type Project, STRENGTHS, WORKFLOW, PROBLEMS, EXPLORING } from "./data";
+import { ACHIEVEMENTS, CATEGORIES, CERTIFICATIONS, EXPERIENCE, METRICS, PROFILE, PROJECTS, SKILLS, type Project, STRENGTHS, WORKFLOW, PROBLEMS, EXPLORING } from "./data";
 import { skillIcon } from "./skill-icons";
 
 const esc = (s: string) =>
@@ -39,6 +39,9 @@ export function jobPanel(i: number) {
       <p class="job-co">${esc(j.company)}</p>
       <p class="job-when">${esc(j.start)} – ${esc(j.end)}</p>
       <p class="job-place">${esc(j.place)}</p>
+      <p class="job-sum">${esc(j.summary)}</p>
+      <ul class="job-points">${j.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+      <div class="jg">${j.groups.map((group) => `<div class="jg-row" style="--c:${group.color}"><b class="jg-k">${esc(group.group)}</b><div class="jg-items">${group.items.map((item) => `<span class="stack-word">${esc(item)}</span>`).join("")}</div></div>`).join("")}</div>
     </div>`;
 }
 
@@ -166,6 +169,10 @@ export function buildStory(root: HTMLElement) {
             <img class="flat-mark" src="flat/University/University%20of%20Florida%20Seal%20Line%20Art.png" alt="University of Florida seal" />
           </article>
         </div>
+        <div class="career-certs">
+          <p class="kicker">Certifications</p>
+          <div>${CERTIFICATIONS.map((cert) => `<span>${esc(cert)}</span>`).join("")}</div>
+        </div>
       </div>
     </div>
     <div class="full sr-only">
@@ -278,6 +285,7 @@ export function buildStory(root: HTMLElement) {
         <p class="contact-lead rv" data-show="0.22,1" style="--d:.16s">Open to full-time and contract roles across full stack, backend, mobile, and cloud engineering.</p>
         <div class="contact-links rv" data-show="0.28,1" style="--d:.24s">
           <a href="mailto:${PROFILE.email}">${ICON.mail}<span>${esc(PROFILE.email)}</span></a>
+          <a href="tel:${PROFILE.phone.replace(/[^\d+]/g, "")}"><span>${esc(PROFILE.phone)}</span></a>
           <a href="${PROFILE.linkedin}" target="_blank" rel="noopener">${ICON.in}<span>LinkedIn</span></a>
           <a href="${PROFILE.github}" target="_blank" rel="noopener">${ICON.gh}<span>GitHub</span></a>
           <a href="${PROFILE.resume}" target="_blank" rel="noopener"><span>Resume (PDF)</span></a>

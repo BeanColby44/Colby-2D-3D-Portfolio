@@ -1,5 +1,5 @@
 import "./flat.css";
-import { ACHIEVEMENTS, CATEGORIES, EXPERIENCE, PROFILE, PROJECTS, SKILLS } from "./data";
+import { ACHIEVEMENTS, CATEGORIES, CERTIFICATIONS, EXPERIENCE, PROFILE, PROJECTS, SKILLS } from "./data";
 import { skillIcon } from "./skill-icons";
 import { initMusicPicker } from "./music-picker";
 
@@ -33,11 +33,10 @@ function builtPoints(role: string) {
 
 const BUILT: Record<string, string[]> = {
   joinedbio: [
-    "Built the user-facing web portals and API gateway with React, Next.js, TypeScript, and Node.js (NestJS), backed by PostgreSQL and Redis.",
-    "Built a C# and .NET microservice that normalized partner health records and synced them through REST APIs.",
-    "Used Claude Code, Cursor, Codex, and GitHub Copilot to shorten an estimated one-year roadmap to six months.",
-    "Paired strict eligibility rules with LLM reasoning agents that read medical records and match participants to studies, cutting manual review time by 70%.",
-    "Designed PostgreSQL schemas, cached hot reads in Redis, and packaged the Node.js and .NET services in Docker for Google Cloud and Kubernetes.",
+    "Built participant onboarding and researcher study-management portals with React, Next.js, and TypeScript.",
+    "Engineered Python/Django and C#/.NET REST APIs with Redis and Celery workers for OCR/LLM record extraction and partner health-data sync.",
+    "Designed indexed PostgreSQL JSONB schemas for fast multi-criteria study matching.",
+    "Deployed containerized services on Google Cloud and Kubernetes.",
   ],
   "carwash-app": [
     "Developed web and mobile features for customer and business management.",
@@ -46,10 +45,9 @@ const BUILT: Record<string, string[]> = {
     "Built an administrative dashboard for customers, memberships, payments, and car wash operations.",
   ],
   "tdj-golf": [
-    "Built Angular and TypeScript dashboards for private golf groups, stat tracking, and Early Access onboarding.",
-    "Engineered Java and Spring Boot APIs for group rules, live scoring, notifications, and free versus premium access.",
-    "Designed MySQL schemas for golfer profiles, group rosters, round histories, and fantasy standings.",
-    "Synced live Pro Tour leaderboards, tournament odds, and daily golf news into the Angular client.",
+    "Built mobile-friendly Angular and TypeScript dashboards for private golf groups, round stats, and Early Access onboarding.",
+    "Engineered Java and Spring Boot REST APIs and scheduled ingestion services for Pro Tour leaderboards, tournament odds, and scoring.",
+    "Designed indexed relational schemas for golfer profiles, group rosters, multi-round stats, and fantasy standings.",
   ],
   burndy: [
     "Built React Native screens so field electricians can search connectors, view specifications, and open installation guides.",
@@ -70,10 +68,9 @@ const BUILT: Record<string, string[]> = {
     "Built the loyalty and discount module and connected it to the restaurants' existing systems.",
   ],
   freightmate: [
-    "Refactored SQL Server queries and indexing, cutting fleet-map load times by about 70% and data-retrieval I/O by 95%.",
-    "Built live tracking across satellite GPS, ELD telematics, and driver apps, with SMS alerts on geofence entry and exit.",
-    "Developed a C# and .NET scheduling API for about 12,000 automated loads a year, plus AI extraction for rate confirmations.",
-    "Rebuilt the React design system, shipped a reporting suite for about one million rows, and set up AWS, Terraform, and GitHub Actions releases.",
+    "Built real-time dispatch and fleet-tracking dashboards with React, Angular, and TypeScript.",
+    "Developed C#/.NET and Java REST services connected to SQL Server to process live trip logs and automate customer invoicing.",
+    "Provisioned cloud infrastructure and CI/CD pipelines across Azure and AWS with Terraform and GitHub Actions.",
   ],
   "elastic-path": [
     "Built headless storefront components in Next.js, React, and TypeScript on the commerce APIs.",
@@ -271,6 +268,10 @@ if (root) {
               <p>${esc(a.text)}</p>
             </article>`).join("")}
         </div>
+        <div class="flat-certifications flat-reveal">
+          <p class="flat-kicker">Certificates</p>
+          <ul>${CERTIFICATIONS.map((cert) => `<li>${esc(cert)}</li>`).join("")}</ul>
+        </div>
       </section>
 
       <section id="flat-projects" class="flat-block">
@@ -349,6 +350,11 @@ if (root) {
                 <h3>${esc(job.title)}</h3>
                 <p class="flat-role-co">${ICON.work}<span>${esc(job.company)}</span></p>
                 <p class="flat-role-place">${ICON.pin}<span>${esc(job.place)}</span></p>
+                <p class="flat-post-summary">${esc(job.summary)}</p>
+                <details class="flat-post-details">
+                  <summary>Experience highlights</summary>
+                  <ul>${job.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+                </details>
               </article>
             </li>`).join("")}
         </ol>
@@ -389,6 +395,7 @@ if (root) {
             <svg class="flat-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
             <span class="flat-copied">Copied</span>
           </button>
+          <p class="flat-phone"><a href="tel:${PROFILE.phone.replace(/[^\d+]/g, "")}">${esc(PROFILE.phone)}</a></p>
           <div class="flat-actions">
             <a class="flat-icon" href="${esc(PROFILE.linkedin)}" target="_blank" rel="noopener" aria-label="LinkedIn">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2zM8 19H5V9h3zM6.5 7.7a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zM19 19h-3v-4.9c0-1.2 0-2.7-1.6-2.7S12.5 12.7 12.5 14V19h-3V9h2.9v1.4c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7z"/></svg>
