@@ -5,21 +5,21 @@ const VOLUME_KEY = "portfolio-audio-volume";
 type MusicPage = 1 | 2;
 
 const MUSIC_TRACKS = [
-  { id: "digital-clouds", title: "Digital Clouds", subtitle: "Chill electronic", artist: "Alejandro Magana (A. M.)", duration: "1:41", file: "digital-clouds", mime: "audio/wav", page: 1 },
-  { id: "vastness", title: "Vastness", subtitle: "Ambient electronica", artist: "Andrew Ev", duration: "3:50", file: "vastness", mime: "audio/wav", page: 1 },
-  { id: "driving-ambition", title: "Driving Ambition", subtitle: "Uplifting film score", artist: "Ahjay Stelino", duration: "1:42", file: "driving-ambition", mime: "audio/wav", page: 1 },
-  { id: "valley-sunset", title: "Valley Sunset", subtitle: "Atmospheric synth", artist: "Alejandro Magana (A. M.)", duration: "2:14", file: "valley-sunset", mime: "audio/wav", page: 1 },
-  { id: "china-chinese-asian", title: "China Chinese Asian Music", subtitle: "Epic Chinese cinematic", artist: "Tunetank", duration: "1:41", file: "china-chinese-asian", mime: "audio/wav", page: 1 },
-  { id: "china-traditional-cinematic", title: "China Traditional Cinematic", subtitle: "Serene Chinese folk score", artist: "Tunetank", duration: "1:50", file: "china-traditional-cinematic", mime: "audio/wav", page: 1 },
-  { id: "theme", title: "Theme", subtitle: "Personal theme", artist: "Custom audio", duration: "4:06", file: "Theme", mime: "audio/wav", page: 2 },
-  { id: "angel-piano", title: "Angel Piano", subtitle: "Piano instrumental", artist: "good_b_music", duration: "2:12", file: "good_b_music-angel-piano-main-9625", mime: "audio/mpeg", page: 2 },
-  { id: "two-hearts-one-promise", title: "Two Hearts, One Promise", subtitle: "Romantic song", artist: "jddprostudio", duration: "3:43", file: "jddprostudio-two-hearts-one-promise-453822", mime: "audio/mpeg", page: 2 },
-  { id: "you-are-the-one", title: "You Are the One", subtitle: "Pop love song", artist: "jumadiharyanto07", duration: "5:56", file: "jumadiharyanto07-you-are-the-one-509445", mime: "audio/mpeg", page: 2 },
-  { id: "mornings-whisper", title: "Morning's Whisper", subtitle: "Indie folk love song", artist: "kaazoom", duration: "2:57", file: "kaazoom-mornings-whisper-indie-folk-love-song-male-vocal-509675", mime: "audio/mpeg", page: 2 },
-  { id: "snow-on-the-windowsill", title: "Snow on the Windowsill", subtitle: "Romantic Christmas song", artist: "kaazoom", duration: "3:23", file: "kaazoom-snow-on-the-windowsill-romantic-christmas-song-437856", mime: "audio/mpeg", page: 2 },
-  { id: "reflected-light", title: "Reflected Light", subtitle: "Cinematic score", artist: "sergepavkinmusic", duration: "3:45", file: "sergepavkinmusic-reflected-light-147979", mime: "audio/mpeg", page: 2 },
-  { id: "pop-vocal", title: "Pop Vocal", subtitle: "Pop song", artist: "the_mountain", duration: "2:34", file: "the_mountain-pop-vocal-246791", mime: "audio/mpeg", page: 2 },
-  { id: "original-song", title: "Original Song", subtitle: "Original music", artist: "u_kg70d7oels", duration: "2:39", file: "u_kg70d7oels-original-song-239607", mime: "audio/mpeg", page: 2 },
+  { id: "digital-clouds", title: "Theme 1", subtitle: "Chill electronic", duration: "1:41", file: "Theme 1.wav", mime: "audio/wav", page: 1 },
+  { id: "vastness", title: "Theme 2", subtitle: "Ambient electronica", duration: "3:50", file: "Theme 2.wav", mime: "audio/wav", page: 1 },
+  { id: "driving-ambition", title: "Theme 3", subtitle: "Uplifting film score", duration: "1:42", file: "Theme 3.wav", mime: "audio/wav", page: 1 },
+  { id: "valley-sunset", title: "Theme 4", subtitle: "Atmospheric synth", duration: "2:14", file: "Theme 4.wav", mime: "audio/wav", page: 1 },
+  { id: "china-chinese-asian", title: "Theme 5", subtitle: "Epic Chinese cinematic", duration: "1:41", file: "Theme 5.wav", mime: "audio/wav", page: 1 },
+  { id: "china-traditional-cinematic", title: "Theme 6", subtitle: "Serene Chinese folk score", duration: "1:50", file: "Theme 6.wav", mime: "audio/wav", page: 1 },
+  { id: "theme", title: "Theme 7", subtitle: "Personal theme", duration: "4:06", file: "Theme 7.wav", mime: "audio/wav", page: 2 },
+  { id: "angel-piano", title: "Theme 8", subtitle: "Piano instrumental", duration: "2:12", file: "Theme 8.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "two-hearts-one-promise", title: "Theme 9", subtitle: "Romantic song", duration: "3:43", file: "Theme 9.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "you-are-the-one", title: "Theme 10", subtitle: "Pop love song", duration: "5:56", file: "Theme 10.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "mornings-whisper", title: "Theme 11", subtitle: "Indie folk love song", duration: "2:57", file: "Theme 11.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "snow-on-the-windowsill", title: "Theme 12", subtitle: "Romantic Christmas song", duration: "3:23", file: "Theme 12.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "reflected-light", title: "Theme 13", subtitle: "Cinematic score", duration: "3:45", file: "Theme 13.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "pop-vocal", title: "Theme 14", subtitle: "Pop song", duration: "2:34", file: "Theme 14.mp3", mime: "audio/mpeg", page: 2 },
+  { id: "original-song", title: "Theme 15", subtitle: "Original song", duration: "2:39", file: "Theme 15.mp3", mime: "audio/mpeg", page: 2 },
 ] as const;
 
 type MusicTrackId = (typeof MUSIC_TRACKS)[number]["id"];
@@ -69,12 +69,12 @@ export function initMusicPicker(root: HTMLElement) {
   dialog.setAttribute("aria-labelledby", "music-dialog-player-title");
   dialog.innerHTML = `
     <div class="music-panel">
-      <button type="button" class="music-close" data-music-close aria-label="Close music window">${icon.close}</button>
-      <div class="music-eyebrow"><span></span> PERSONAL SOUNDTRACK</div>
+      <button type="button" class="music-close" data-music-close aria-label="Close theme window">${icon.close}</button>
+      <div class="music-eyebrow"><span></span> PERSONAL THEME</div>
 
       <section class="music-page-gate" data-password-gate="1">
         <h2 id="music-gate-title">Unlock page 1</h2>
-        <p class="music-intro">Enter the page 1 password to choose a background track.</p>
+        <p class="music-intro">Enter the page 1 password to choose a background theme.</p>
         <form class="music-form" data-password-form="1">
           <label for="music-page-one-password">Password</label>
           <input id="music-page-one-password" type="password" autocomplete="current-password" required />
@@ -85,7 +85,7 @@ export function initMusicPicker(root: HTMLElement) {
 
       <section class="music-page-gate" data-password-gate="2" hidden>
         <h2 id="music-page-two-gate-title">Unlock page 2</h2>
-        <p class="music-intro">Enter the separate page 2 password to view those tracks.</p>
+        <p class="music-intro">Enter the separate page 2 password to view those themes.</p>
         <form class="music-form" data-password-form="2">
           <label for="music-page-two-password">Password</label>
           <input id="music-page-two-password" type="password" autocomplete="current-password" required />
@@ -96,16 +96,16 @@ export function initMusicPicker(root: HTMLElement) {
 
       <section data-music-player hidden>
         <div class="music-player-heading">
-          <div><h2 id="music-dialog-player-title">Choose your music</h2><p class="music-intro">Select a track to start streaming.</p></div>
-          <button type="button" class="music-play-toggle" data-music-play aria-label="Play selected music"></button>
+          <div><h2 id="music-dialog-player-title">Choose a theme</h2><p class="music-intro">Select a theme to start playback.</p></div>
+          <button type="button" class="music-play-toggle" data-music-play aria-label="Play selected theme"></button>
         </div>
-        <div class="music-tracks" role="group" aria-label="Background music choices">
+        <div class="music-tracks" role="group" aria-label="Theme choices">
           ${([1, 2] as const).map((page) => `
             <div class="music-track-page" data-track-page="${page}"${page === 2 ? " hidden" : ""}>
               ${MUSIC_TRACKS.filter((track) => track.page === page).map((track, index) => `
                 <button type="button" class="music-track" data-music-track="${track.id}" aria-pressed="false">
                   <span class="music-art music-art-${index + 1}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                  <span class="music-track-copy"><strong>${track.title}</strong><small>${track.subtitle} <span>&middot;</span> ${track.duration}</small><small class="music-artist">${track.artist}</small></span>
+                  <span class="music-track-copy"><strong>${track.title}</strong><small>${track.subtitle} <span>&middot;</span> ${track.duration}</small></span>
                   <span class="music-selected" aria-hidden="true">${icon.check}</span>
                 </button>`).join("")}
             </div>`).join("")}
@@ -124,7 +124,7 @@ export function initMusicPicker(root: HTMLElement) {
           <p class="music-message" data-music-password-message role="status" aria-live="polite"></p>
         </form>
       </section>
-      <nav class="music-pagination" data-music-pagination aria-label="Music pages" hidden>
+      <nav class="music-pagination" data-music-pagination aria-label="Theme pages" hidden>
         <button type="button" class="music-secondary" data-music-prev hidden>Previous</button>
         <span data-music-page-label>Page 1 of 2</span>
         <button type="button" class="music-primary" data-music-next hidden>Next page</button>
@@ -193,8 +193,8 @@ export function initMusicPicker(root: HTMLElement) {
     });
     const isPlaying = !audio.paused && !audio.ended;
     playButton.innerHTML = isPlaying ? icon.stop : icon.play;
-    playButton.setAttribute("aria-label", isPlaying ? "Stop selected music" : "Play selected music");
-    playButton.title = isPlaying ? "Stop selected music" : "Play selected music";
+    playButton.setAttribute("aria-label", isPlaying ? "Stop selected theme" : "Play selected theme");
+    playButton.title = isPlaying ? "Stop selected theme" : "Play selected theme";
     volume.value = String(musicVolume);
     volumeOutput.value = `${Math.round(musicVolume * 100)}%`;
   };
@@ -310,7 +310,7 @@ export function initMusicPicker(root: HTMLElement) {
       message(playerMessage, `Now playing ${track.title}.`);
     } catch {
       sound.setExternalMusicActive(false);
-      message(playerMessage, "This track couldn't start. Try another song.", true);
+      message(playerMessage, "This theme couldn't start. Try another.", true);
     }
     render();
   };
@@ -320,7 +320,7 @@ export function initMusicPicker(root: HTMLElement) {
     audio.pause();
     audio.currentTime = 0;
     sound.setExternalMusicActive(false);
-    message(playerMessage, "Selected music stopped.");
+    message(playerMessage, "Selected theme stopped.");
     render();
   });
 
@@ -337,7 +337,7 @@ export function initMusicPicker(root: HTMLElement) {
       audio.pause();
       audio.currentTime = 0;
       sound.setExternalMusicActive(false);
-      message(playerMessage, "Selected music stopped. Original soundtrack resumed.");
+      message(playerMessage, "Selected theme stopped. Original theme resumed.");
       return;
     }
     const id = selectedTrack && MUSIC_TRACKS.some((track) => track.id === selectedTrack && track.page === activePage)
