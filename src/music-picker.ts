@@ -72,25 +72,14 @@ export function initMusicPicker(root: HTMLElement) {
       <button type="button" class="music-close" data-music-close aria-label="Close theme window">${icon.close}</button>
       <div class="music-eyebrow"><span></span> PERSONAL THEME</div>
 
-      <section class="music-page-gate" data-password-gate="1">
+      <section class="music-page-gate" data-password-gate>
         <h2 id="music-gate-title">Unlock page 1</h2>
-        <p class="music-intro">Enter the page 1 password to choose a background theme.</p>
-        <form class="music-form" data-password-form="1">
-          <label for="music-page-one-password">Password</label>
-          <input id="music-page-one-password" type="password" autocomplete="current-password" required />
+        <p class="music-intro" data-password-instructions>Enter the page 1 password to choose a background theme.</p>
+        <form class="music-form" data-password-form>
+          <label for="music-page-password">Password</label>
+          <input id="music-page-password" type="password" autocomplete="current-password" required />
           <button class="music-primary" type="submit">Continue</button>
-          <p class="music-message" data-password-message="1" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-
-      <section class="music-page-gate" data-password-gate="2" hidden>
-        <h2 id="music-page-two-gate-title">Unlock page 2</h2>
-        <p class="music-intro">Enter the separate page 2 password to view those themes.</p>
-        <form class="music-form" data-password-form="2">
-          <label for="music-page-two-password">Password</label>
-          <input id="music-page-two-password" type="password" autocomplete="current-password" required />
-          <button class="music-primary" type="submit">Continue</button>
-          <p class="music-message" data-password-message="2" role="status" aria-live="polite"></p>
+          <p class="music-message" data-password-message role="status" aria-live="polite"></p>
         </form>
       </section>
 
@@ -133,16 +122,12 @@ export function initMusicPicker(root: HTMLElement) {
   `;
   document.body.append(dialog);
 
-  const passwordGates = [...dialog.querySelectorAll<HTMLElement>("[data-password-gate]")];
-  const passwordForms = [...dialog.querySelectorAll<HTMLFormElement>("[data-password-form]")];
-  const passwordInputs: Record<MusicPage, HTMLInputElement> = {
-    1: dialog.querySelector<HTMLInputElement>("#music-page-one-password")!,
-    2: dialog.querySelector<HTMLInputElement>("#music-page-two-password")!,
-  };
-  const passwordMessages: Record<MusicPage, HTMLElement> = {
-    1: dialog.querySelector<HTMLElement>('[data-password-message="1"]')!,
-    2: dialog.querySelector<HTMLElement>('[data-password-message="2"]')!,
-  };
+  const passwordGate = dialog.querySelector<HTMLElement>("[data-password-gate]")!;
+  const passwordHeading = dialog.querySelector<HTMLElement>("#music-gate-title")!;
+  const passwordInstructions = dialog.querySelector<HTMLElement>("[data-password-instructions]")!;
+  const passwordInput = dialog.querySelector<HTMLInputElement>("#music-page-password")!;
+  const passwordMessage = dialog.querySelector<HTMLElement>("[data-password-message]")!;
+  const unlockForm = dialog.querySelector<HTMLFormElement>("[data-password-form]")!;
   const player = dialog.querySelector<HTMLElement>("[data-music-player]")!;
   const playerMessage = dialog.querySelector<HTMLElement>("[data-music-player-message]")!;
   const volume = dialog.querySelector<HTMLInputElement>("#music-volume-range")!;
@@ -154,7 +139,7 @@ export function initMusicPicker(root: HTMLElement) {
   const previousPageButton = dialog.querySelector<HTMLButtonElement>("[data-music-prev]")!;
   const musicPageLabel = dialog.querySelector<HTMLElement>("[data-music-page-label]")!;
   const passwordLink = dialog.querySelector<HTMLButtonElement>("[data-music-change]")!;
-  const passwordForm = dialog.querySelector<HTMLFormElement>("[data-music-password-form]")!;
+  const passwordChangeForm = dialog.querySelector<HTMLFormElement>("[data-music-password-form]")!;
   const passwordChangeMessage = dialog.querySelector<HTMLElement>("[data-music-password-message]")!;
 
   const message = (el: HTMLElement, text: string, error = false) => {
@@ -173,10 +158,10 @@ export function initMusicPicker(root: HTMLElement) {
     musicPageLabel.textContent = activePage === 1 ? "Page 1 of 2" : "Page 2 of 2";
     const pageIsUnlocked = pageUnlocked[activePage];
     player.hidden = !pageIsUnlocked;
-    dialog.setAttribute("aria-labelledby", pageIsUnlocked ? "music-dialog-player-title" : activePage === 1 ? "music-gate-title" : "music-page-two-gate-title");
-    passwordGates.forEach((gate) => {
-      gate.hidden = Number(gate.dataset.passwordGate) !== activePage || pageIsUnlocked;
-    });
+    dialog.setAttribute("aria-labelledby", pageIsUnlocked ? "music-dialog-player-title" : "music-gate-title");
+    passwordHeading.textContent = `Unlock page ${activePage}`;
+    passwordInstructions.textContent = `Enter the page ${activePage} password to view those themes.`;
+    passwordGate.hidden = pageIsUnlocked;
     passwordLink.textContent = `Change page ${activePage} password`;
     musicPageGroups.forEach((group) => {
       group.hidden = Number(group.dataset.trackPage) !== activePage;
@@ -203,15 +188,26 @@ export function initMusicPicker(root: HTMLElement) {
     pageUnlocked = { 1: false, 2: false };
     activePage = 1;
     nextPageRevealed = false;
-    passwordForms.forEach((form) => form.reset());
-    message(passwordMessages[1], "");
-    message(passwordMessages[2], "");
-    passwordForm.reset();
-    passwordForm.hidden = true;
+    unlockForm.reset();
+    message(passwordMessage, "");
+    passwordChangeForm.reset();
+    passwordChangeForm.hidden = true;
     passwordLink.hidden = false;
     message(passwordChangeMessage, "");
     renderPages();
     message(playerMessage, "");
+  };
+
+  const switchPage = (page: MusicPage) => {
+    activePage = page;
+    passwordInput.value = "";
+    message(passwordMessage, "");
+    passwordChangeForm.reset();
+    passwordChangeForm.hidden = true;
+    passwordLink.hidden = false;
+    message(passwordChangeMessage, "");
+    render();
+    if (!pageUnlocked[page]) requestAnimationFrame(() => passwordInput.focus());
   };
 
   trigger.addEventListener("click", () => {
@@ -220,7 +216,7 @@ export function initMusicPicker(root: HTMLElement) {
     const cursor = document.querySelector<HTMLElement>(".cursor");
     if (cursor) dialog.append(cursor);
     trigger.setAttribute("aria-expanded", "true");
-    requestAnimationFrame(() => passwordInputs[1].focus());
+    requestAnimationFrame(() => passwordInput.focus());
   });
   dialog.querySelector<HTMLButtonElement>("[data-music-close]")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
@@ -246,43 +242,37 @@ export function initMusicPicker(root: HTMLElement) {
     event.preventDefault();
     event.stopPropagation();
     nextPageRevealed = true;
-    renderPages();
+    switchPage(2);
   }, true);
 
   nextPageButton.addEventListener("click", () => {
-    activePage = 2;
-    render();
-    if (!pageUnlocked[2]) requestAnimationFrame(() => passwordInputs[2].focus());
+    switchPage(2);
   });
 
   previousPageButton.addEventListener("click", () => {
-    activePage = 1;
-    render();
-    if (!pageUnlocked[1]) requestAnimationFrame(() => passwordInputs[1].focus());
+    switchPage(1);
   });
 
-  passwordForms.forEach((form) => {
-    const page = Number(form.dataset.passwordForm) as MusicPage;
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      let matches: boolean;
-      try {
-        matches = await passwordRequest("verify", page, passwordInputs[page].value);
-      } catch (error) {
-        message(passwordMessages[page], error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
-        return;
-      }
-      if (!matches) {
-        message(passwordMessages[page], "That password doesn't match. Try again.", true);
-        passwordInputs[page].select();
-        return;
-      }
-      pageUnlocked[page] = true;
-      passwordInputs[page].value = "";
-      message(passwordMessages[page], "");
-      render();
-      requestAnimationFrame(() => playButton.focus());
-    });
+  unlockForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const page = activePage;
+    let matches: boolean;
+    try {
+      matches = await passwordRequest("verify", page, passwordInput.value);
+    } catch (error) {
+      message(passwordMessage, error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
+      return;
+    }
+    if (!matches) {
+      message(passwordMessage, "That password doesn't match. Try again.", true);
+      passwordInput.select();
+      return;
+    }
+    pageUnlocked[page] = true;
+    passwordInput.value = "";
+    message(passwordMessage, "");
+    render();
+    requestAnimationFrame(() => playButton.focus());
   });
 
   const playTrack = async (id: MusicTrackId) => {
@@ -354,18 +344,18 @@ export function initMusicPicker(root: HTMLElement) {
   });
 
   passwordLink.addEventListener("click", () => {
-    passwordForm.hidden = false;
+    passwordChangeForm.hidden = false;
     passwordLink.hidden = true;
     message(passwordChangeMessage, "");
     dialog.querySelector<HTMLInputElement>("#music-current-password")!.focus();
   });
   dialog.querySelector<HTMLButtonElement>("[data-music-cancel-password]")!.addEventListener("click", () => {
-    passwordForm.reset();
-    passwordForm.hidden = true;
+    passwordChangeForm.reset();
+    passwordChangeForm.hidden = true;
     passwordLink.hidden = false;
     message(passwordChangeMessage, "");
   });
-  passwordForm.addEventListener("submit", async (event) => {
+  passwordChangeForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const current = dialog.querySelector<HTMLInputElement>("#music-current-password")!.value;
     const next = dialog.querySelector<HTMLInputElement>("#music-new-password")!.value;
@@ -388,8 +378,8 @@ export function initMusicPicker(root: HTMLElement) {
       message(passwordChangeMessage, error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
       return;
     }
-    passwordForm.reset();
-    passwordForm.hidden = true;
+    passwordChangeForm.reset();
+    passwordChangeForm.hidden = true;
     passwordLink.hidden = false;
     message(playerMessage, `Page ${activePage} password updated.`);
   });
