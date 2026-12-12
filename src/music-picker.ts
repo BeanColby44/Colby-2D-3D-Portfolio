@@ -63,6 +63,8 @@ export function initMusicPicker(root: HTMLElement) {
   let nextPageRevealed = false;
   let activeAudioTrack: MusicTrackId | null = null;
   let pageUnlocked: Record<MusicPage, boolean> = { 1: false, 2: false };
+  let passwordEntryActive = false;
+  let preserveStateOnClose = false;
 
   const dialog = document.createElement("dialog");
   dialog.className = "music-dialog";
@@ -71,17 +73,6 @@ export function initMusicPicker(root: HTMLElement) {
     <div class="music-panel">
       <button type="button" class="music-close" data-music-close aria-label="Close theme window">${icon.close}</button>
       <div class="music-eyebrow"><span></span> PERSONAL THEME</div>
-
-      <section class="music-page-gate" data-password-gate>
-        <h2 id="music-gate-title">Unlock a theme page</h2>
-        <p class="music-intro" data-password-instructions>Enter the password for page 1 or page 2. The matching themes will open.</p>
-        <form class="music-form" data-password-form>
-          <label for="music-page-password">Password</label>
-          <input id="music-page-password" type="password" autocomplete="current-password" required />
-          <button class="music-primary" type="submit">Continue</button>
-          <p class="music-message" data-password-message role="status" aria-live="polite"></p>
-        </form>
-      </section>
 
       <section data-music-player hidden>
         <div class="music-player-heading">
@@ -122,12 +113,14 @@ export function initMusicPicker(root: HTMLElement) {
   `;
   document.body.append(dialog);
 
-  const passwordGate = dialog.querySelector<HTMLElement>("[data-password-gate]")!;
-  const passwordHeading = dialog.querySelector<HTMLElement>("#music-gate-title")!;
-  const passwordInstructions = dialog.querySelector<HTMLElement>("[data-password-instructions]")!;
-  const passwordInput = dialog.querySelector<HTMLInputElement>("#music-page-password")!;
-  const passwordMessage = dialog.querySelector<HTMLElement>("[data-password-message]")!;
-  const unlockForm = dialog.querySelector<HTMLFormElement>("[data-password-form]")!;
+  const passwordInput = document.createElement("input");
+  passwordInput.className = "theme-password-capture";
+  passwordInput.type = "password";
+  passwordInput.autocomplete = "off";
+  passwordInput.tabIndex = -1;
+  passwordInput.setAttribute("aria-label", "Theme password entry. Type the password and press Enter.");
+  document.body.append(passwordInput);
+
   const player = dialog.querySelector<HTMLElement>("[data-music-player]")!;
   const playerMessage = dialog.querySelector<HTMLElement>("[data-music-player-message]")!;
   const volume = dialog.querySelector<HTMLInputElement>("#music-volume-range")!;
@@ -158,10 +151,7 @@ export function initMusicPicker(root: HTMLElement) {
     musicPageLabel.textContent = activePage === 1 ? "Page 1 of 2" : "Page 2 of 2";
     const pageIsUnlocked = pageUnlocked[activePage];
     player.hidden = !pageIsUnlocked;
-    dialog.setAttribute("aria-labelledby", pageIsUnlocked ? "music-dialog-player-title" : "music-gate-title");
-    passwordHeading.textContent = "Unlock a theme page";
-    passwordInstructions.textContent = "Enter the password for page 1 or page 2. The matching themes will open.";
-    passwordGate.hidden = pageIsUnlocked;
+    dialog.setAttribute("aria-labelledby", "music-dialog-player-title");
     passwordLink.textContent = `Change page ${activePage} password`;
     musicPageGroups.forEach((group) => {
       group.hidden = Number(group.dataset.trackPage) !== activePage;
@@ -188,8 +178,12 @@ export function initMusicPicker(root: HTMLElement) {
     pageUnlocked = { 1: false, 2: false };
     activePage = 1;
     nextPageRevealed = false;
-    unlockForm.reset();
-    message(passwordMessage, "");
+    passwordEntryActive = false;
+    passwordInput.value = "";
+    passwordInput.blur();
+    trigger.classList.remove("is-password-active", "is-password-error");
+    trigger.setAttribute("aria-pressed", "false");
+    trigger.setAttribute("aria-label", "Choose a theme");
     passwordChangeForm.reset();
     passwordChangeForm.hidden = true;
     passwordLink.hidden = false;
@@ -198,10 +192,42 @@ export function initMusicPicker(root: HTMLElement) {
     message(playerMessage, "");
   };
 
-  const switchPage = (page: MusicPage) => {
-    activePage = page;
+  const finishPasswordEntry = (error = false) => {
+    passwordEntryActive = false;
     passwordInput.value = "";
-    message(passwordMessage, "");
+    passwordInput.blur();
+    trigger.classList.remove("is-password-active");
+    trigger.classList.toggle("is-password-error", error);
+    trigger.setAttribute("aria-pressed", "false");
+    trigger.setAttribute("aria-label", error ? "Password not accepted. Choose a theme to try again." : "Choose a theme");
+    if (error) window.setTimeout(() => {
+      trigger.classList.remove("is-password-error");
+      trigger.setAttribute("aria-label", "Choose a theme");
+    }, 700);
+  };
+
+  const startPasswordEntry = (page: MusicPage) => {
+    if (dialog.open) {
+      preserveStateOnClose = true;
+      dialog.close();
+    }
+    activePage = page;
+    if (page === 2) nextPageRevealed = true;
+    passwordInput.value = "";
+    passwordEntryActive = true;
+    trigger.classList.remove("is-password-error");
+    trigger.classList.add("is-password-active");
+    trigger.setAttribute("aria-pressed", "true");
+    trigger.setAttribute("aria-label", "Theme password entry active. Type password and press Enter; click elsewhere to cancel.");
+    requestAnimationFrame(() => passwordInput.focus());
+  };
+
+  const switchPage = (page: MusicPage) => {
+    if (!pageUnlocked[page]) {
+      startPasswordEntry(page);
+      return;
+    }
+    activePage = page;
     passwordChangeForm.reset();
     passwordChangeForm.hidden = true;
     passwordLink.hidden = false;
@@ -211,25 +237,46 @@ export function initMusicPicker(root: HTMLElement) {
   };
 
   trigger.addEventListener("click", () => {
+    if (passwordEntryActive) {
+      finishPasswordEntry();
+      return;
+    }
     resetPicker();
-    if (!dialog.open) dialog.showModal();
-    const cursor = document.querySelector<HTMLElement>(".cursor");
-    if (cursor) dialog.append(cursor);
-    trigger.setAttribute("aria-expanded", "true");
-    requestAnimationFrame(() => passwordInput.focus());
+    startPasswordEntry(1);
   });
   dialog.querySelector<HTMLButtonElement>("[data-music-close]")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
-    resetPicker();
+    if (preserveStateOnClose) preserveStateOnClose = false;
+    else {
+      finishPasswordEntry();
+      resetPicker();
+    }
     trigger.setAttribute("aria-expanded", "false");
     const cursor = dialog.querySelector<HTMLElement>(".cursor");
     if (cursor) document.body.append(cursor);
   });
 
+  document.addEventListener("pointerdown", (event) => {
+    if (!passwordEntryActive || trigger.contains(event.target as Node)) return;
+    finishPasswordEntry();
+  }, true);
+
+  passwordInput.addEventListener("keydown", (event) => {
+    if (!passwordEntryActive) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      finishPasswordEntry();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      void unlockTypedPassword();
+    }
+  });
+
   document.addEventListener("keydown", (event) => {
     if (!event.shiftKey || !event.altKey || event.key.toLowerCase() !== "j" || event.repeat) return;
     event.preventDefault();
+    if (passwordEntryActive) finishPasswordEntry();
     const show = trigger.hidden;
     trigger.hidden = !show;
     trigger.setAttribute("aria-hidden", String(!show));
@@ -253,8 +300,8 @@ export function initMusicPicker(root: HTMLElement) {
     switchPage(1);
   });
 
-  unlockForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  const unlockTypedPassword = async () => {
+    if (!passwordEntryActive || !passwordInput.value) return;
     let unlockedPage = activePage;
     let matches = false;
     try {
@@ -265,22 +312,24 @@ export function initMusicPicker(root: HTMLElement) {
         if (matches) unlockedPage = otherPage;
       }
     } catch (error) {
-      message(passwordMessage, error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
+      finishPasswordEntry(true);
       return;
     }
     if (!matches) {
-      message(passwordMessage, "That password doesn't match. Try again.", true);
-      passwordInput.select();
+      finishPasswordEntry(true);
       return;
     }
     pageUnlocked[unlockedPage] = true;
     activePage = unlockedPage;
     if (unlockedPage === 2) nextPageRevealed = true;
-    passwordInput.value = "";
-    message(passwordMessage, "");
+    finishPasswordEntry();
     render();
+    if (!dialog.open) dialog.showModal();
+    const cursor = document.querySelector<HTMLElement>(".cursor");
+    if (cursor) dialog.append(cursor);
+    trigger.setAttribute("aria-expanded", "true");
     requestAnimationFrame(() => playButton.focus());
-  });
+  };
 
   const playTrack = async (id: MusicTrackId) => {
     const track = MUSIC_TRACKS.find((item) => item.id === id);
