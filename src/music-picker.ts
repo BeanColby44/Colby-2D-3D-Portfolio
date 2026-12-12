@@ -73,8 +73,8 @@ export function initMusicPicker(root: HTMLElement) {
       <div class="music-eyebrow"><span></span> PERSONAL THEME</div>
 
       <section class="music-page-gate" data-password-gate>
-        <h2 id="music-gate-title">Unlock page 1</h2>
-        <p class="music-intro" data-password-instructions>Enter the page 1 password to choose a background theme.</p>
+        <h2 id="music-gate-title">Unlock a theme page</h2>
+        <p class="music-intro" data-password-instructions>Enter the password for page 1 or page 2. The matching themes will open.</p>
         <form class="music-form" data-password-form>
           <label for="music-page-password">Password</label>
           <input id="music-page-password" type="password" autocomplete="current-password" required />
@@ -159,8 +159,8 @@ export function initMusicPicker(root: HTMLElement) {
     const pageIsUnlocked = pageUnlocked[activePage];
     player.hidden = !pageIsUnlocked;
     dialog.setAttribute("aria-labelledby", pageIsUnlocked ? "music-dialog-player-title" : "music-gate-title");
-    passwordHeading.textContent = `Unlock page ${activePage}`;
-    passwordInstructions.textContent = `Enter the page ${activePage} password to view those themes.`;
+    passwordHeading.textContent = "Unlock a theme page";
+    passwordInstructions.textContent = "Enter the password for page 1 or page 2. The matching themes will open.";
     passwordGate.hidden = pageIsUnlocked;
     passwordLink.textContent = `Change page ${activePage} password`;
     musicPageGroups.forEach((group) => {
@@ -255,10 +255,15 @@ export function initMusicPicker(root: HTMLElement) {
 
   unlockForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const page = activePage;
-    let matches: boolean;
+    let unlockedPage = activePage;
+    let matches = false;
     try {
-      matches = await passwordRequest("verify", page, passwordInput.value);
+      matches = await passwordRequest("verify", unlockedPage, passwordInput.value);
+      if (!matches) {
+        const otherPage: MusicPage = unlockedPage === 1 ? 2 : 1;
+        matches = await passwordRequest("verify", otherPage, passwordInput.value);
+        if (matches) unlockedPage = otherPage;
+      }
     } catch (error) {
       message(passwordMessage, error instanceof Error ? error.message : "Password service is unavailable. Try again.", true);
       return;
@@ -268,7 +273,9 @@ export function initMusicPicker(root: HTMLElement) {
       passwordInput.select();
       return;
     }
-    pageUnlocked[page] = true;
+    pageUnlocked[unlockedPage] = true;
+    activePage = unlockedPage;
+    if (unlockedPage === 2) nextPageRevealed = true;
     passwordInput.value = "";
     message(passwordMessage, "");
     render();
