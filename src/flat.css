@@ -91,6 +91,9 @@ body.show-flat #flat { visibility: visible; opacity: 1; }
 .flat-music[hidden] { display: none; }
 .flat-music svg { width: 18px; height: 18px; }
 .flat-music:hover { color: #9ae6ff; box-shadow: 0 0 22px rgba(34, 211, 238, 0.12); }
+.flat-music.is-password-active { color: #a8fff2; border-color: rgba(111, 244, 221, 0.8); background: rgba(74, 206, 191, 0.2); box-shadow: 0 0 0 3px rgba(74, 206, 191, 0.12), 0 0 20px rgba(74, 206, 191, 0.2); }
+.flat-music.is-password-error { color: #ffb2c0; border-color: rgba(255, 128, 153, 0.7); background: rgba(255, 92, 124, 0.12); }
+.theme-password-capture { position: fixed !important; z-index: -1 !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; border: 0 !important; clip: rect(0, 0, 0, 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; opacity: 0 !important; pointer-events: none !important; }
 .flat-mute .flat-mute-off { display: none; width: 18px; height: 18px; }
 .flat-mute[aria-pressed="false"] .bars { display: none; }
 .flat-mute[aria-pressed="false"] .flat-mute-off { display: block; }
