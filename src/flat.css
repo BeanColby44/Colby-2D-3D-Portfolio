@@ -347,6 +347,7 @@ body.show-flat #flat { visibility: visible; opacity: 1; }
 .flat-primary:hover { background: #6366f1; }
 .flat-dark { background: #0b0b12; color: #fff; border: 1px solid rgba(255, 255, 255, 0.08); }
 .flat-dark:hover { border-color: rgba(139, 140, 255, 0.6); }
+.flat-dark.resume-disabled:disabled { font: inherit; opacity: .42; cursor: not-allowed; pointer-events: none; }
 .flat-ghost {
   border: 1px solid rgba(160, 170, 255, 0.28);
   color: #eef0ff;
@@ -1056,6 +1057,7 @@ body.show-flat #flat { visibility: visible; opacity: 1; }
 }
 .flat-icon svg { width: 20px; height: 20px; }
 .flat-icon:hover { border-color: var(--cyan); color: #fff; }
+.flat-icon.resume-disabled { opacity: .42; cursor: not-allowed; pointer-events: none; }
 
 @media (max-width: 980px) {
   .flat-bar { flex-wrap: wrap; border-radius: 22px; width: min(100% - 20px, 980px); padding: 10px; }

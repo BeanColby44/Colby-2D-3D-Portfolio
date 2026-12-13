@@ -211,7 +211,7 @@ if (root) {
           <p class="flat-lead">${esc(PROFILE.tagline)}</p>
           <div class="flat-actions">
             <a class="flat-primary" href="#flat-projects">View Projects</a>
-            <a class="flat-dark" href="${esc(PROFILE.resume)}" target="_blank" rel="noopener">Resume</a>
+            <button class="flat-dark resume-disabled" type="button" disabled aria-disabled="true">Resume</button>
           </div>
         </div>
         <figure class="flat-code" aria-label="Illustrative weather-aware route planning workflow">
@@ -398,9 +398,9 @@ if (root) {
             <a class="flat-icon" href="${esc(PROFILE.github)}" target="_blank" rel="noopener" aria-label="GitHub">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
             </a>
-            <a class="flat-icon" href="${esc(PROFILE.resume)}" target="_blank" rel="noopener" aria-label="Resume">
+            <span class="flat-icon resume-disabled" role="img" aria-label="Resume unavailable">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 3.5V9h5.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </a>
+            </span>
           </div>
         </div>
         ${enterBtn("Open the 3D portfolio", "flat-3d-lg")}
