@@ -80,7 +80,7 @@ export function buildStory(root: HTMLElement) {
         <p class="hero-tag rv" data-show="0,0.22" style="--d:.12s">${esc(PROFILE.tagline)}</p>
         <div class="hero-ctas rv" data-show="0,0.22" style="--d:.24s">
           <a class="btn btn-primary" href="#projects" data-jump="projects">View my work ${ICON.arrow}</a>
-          <a class="btn btn-ghost" href="${PROFILE.resume}" target="_blank" rel="noopener">Resume</a>
+          <button class="btn btn-ghost resume-disabled" type="button" disabled aria-disabled="true">Resume</button>
         </div>
         <img class="hero-mark rv" data-show="0,0.22" style="--d:.36s" src="flat/University/University%20of%20Florida%20Seal%20Line%20Art.png" alt="University of Florida" />
       </div>
@@ -285,7 +285,7 @@ export function buildStory(root: HTMLElement) {
           <a href="tel:${PROFILE.phone.replace(/[^\d+]/g, "")}"><span>${esc(PROFILE.phone)}</span></a>
           <a href="${PROFILE.linkedin}" target="_blank" rel="noopener">${ICON.in}<span>LinkedIn</span></a>
           <a href="${PROFILE.github}" target="_blank" rel="noopener">${ICON.gh}<span>GitHub</span></a>
-          <a href="${PROFILE.resume}" target="_blank" rel="noopener"><span>Resume (PDF)</span></a>
+          <span class="resume-disabled contact-resume" aria-disabled="true">Resume (PDF)</span>
         </div>
         <div class="edu rv" data-show="0.36,1" style="--d:.32s">
           <span class="edu-k">Education</span>
